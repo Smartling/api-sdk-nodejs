@@ -204,6 +204,10 @@ export class SmartlingTranslationMemoryApi extends SmartlingBaseFileApi {
 
     async downloadTmxFile(accountUid: string, tmxFileKey: string): Promise<TranslatedFileDto> {
         // tmxFileKey is base64 and may contain "/", so it must not go through encodePathSegment
+        if (tmxFileKey === "" || tmxFileKey === "." || tmxFileKey === "..") {
+            throw new SmartlingException("Invalid TMX file key: value is empty or a dot segment");
+        }
+
         const encodedTmxFileKey = encodeURIComponent(tmxFileKey);
 
         return await SmartlingBaseFileApi.downloadResponseToTranslatedFileDto(

@@ -59,6 +59,19 @@ describe("SmartlingLocaleMappingsApi class tests.", () => {
         );
     });
 
+    it("Create mapping for account with an empty integrationId keeps the account-level URL", async () => {
+        // When
+        await localeMappingsApi.createMappingForAccount("test_account", mappingParams(), "");
+
+        // Then
+        sinon.assert.calledOnce(fetchStub);
+        sinon.assert.calledWithExactly(
+            fetchStub,
+            "https://test.com/locale-mappings-api/v2/accounts/test_account/locale-mappings",
+            { method: "post", headers, body: mappingBody }
+        );
+    });
+
     it("Create mapping for account and integration", async () => {
         // When
         await localeMappingsApi.createMappingForAccount("test_account", mappingParams(), "helpshift");
@@ -221,7 +234,7 @@ describe("SmartlingLocaleMappingsApi class tests.", () => {
                 sinon.assert.notCalled(fetchStub);
             });
         });
-        REJECTED_PATH_SEGMENTS.filter((bad) => bad !== null && bad !== undefined).forEach((bad) => {
+        REJECTED_PATH_SEGMENTS.filter((bad) => bad !== null && bad !== undefined && bad !== "").forEach((bad) => {
             it(`createMappingForAccount rejects ${JSON.stringify(bad)} as integrationId`, async () => {
                 await assert.rejects(
                     localeMappingsApi.createMappingForAccount("test_account", mappingParams(), bad),

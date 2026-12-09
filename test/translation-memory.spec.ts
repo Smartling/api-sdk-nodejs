@@ -270,6 +270,16 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
             warnStub.restore();
         });
 
+        ["", ".", ".."].forEach((tmxFileKey) => {
+            it(`Download TMX file rejects ${JSON.stringify(tmxFileKey)} as tmxFileKey`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.downloadTmxFile(accountUid, tmxFileKey),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
+            });
+        });
+
         it("Download TMX file", async () => {
             const downloadResponseMock = {
                 status: 200,

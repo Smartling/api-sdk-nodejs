@@ -135,8 +135,6 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     private scopeUrl(scope: "accounts" | "projects", scopeId: string, integrationId?: string): string {
         const base = `${this.entrypoint}/${encodePathSegment(scope)}/${encodePathSegment(scopeId)}`;
 
-        const hasIntegration = integrationId !== undefined && integrationId !== null;
-
-        return hasIntegration ? `${base}/integrations/${encodePathSegment(integrationId)}` : base;
+        return integrationId ? `${base}/integrations/${encodePathSegment(integrationId)}` : base;
     }
 }
