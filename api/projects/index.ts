@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { ProjectDto } from "./dto/project-dto";
@@ -31,7 +31,7 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     ): Promise<ProjectDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}`,
             includeDisabledLocales === undefined ? undefined : { includeDisabledLocales }
         );
     }
@@ -74,21 +74,21 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     async archiveProject(projectId: string): Promise<ProjectDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/archive`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/archive`
         );
     }
 
     async unarchiveProject(projectId: string): Promise<ProjectDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/unarchive`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/unarchive`
         );
     }
 
     async renameProject(projectId: string, params: RenameProjectParameters): Promise<ProjectDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/rename`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/rename`,
             JSON.stringify(params.export())
         );
     }
@@ -102,7 +102,7 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     ): Promise<ProjectDescriptionDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/description`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/description`,
             JSON.stringify(params.export())
         );
     }
@@ -113,7 +113,7 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     ): Promise<ProjectDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/targetLocales`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/targetLocales`,
             JSON.stringify(params.export())
         );
     }
@@ -124,14 +124,14 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     async deleteTargetLocale(projectId: string, localeId: string): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/locales/${encodeURIComponent(localeId)}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/locales/${encodePathSegment(localeId)}`
         );
     }
 
     async getTargetLocales(projectId: string): Promise<SmartlingListResponse<LocaleDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/targetLocales`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/targetLocales`
         );
     }
 
@@ -141,7 +141,7 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     ): Promise<ProjectCopyProcessDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/copy`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/copy`,
             params ? JSON.stringify(params.export()) : undefined
         );
     }
@@ -152,14 +152,14 @@ export class SmartlingProjectsApi extends SmartlingBaseApi {
     ): Promise<ProjectCopyRequestStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/copy/${encodeURIComponent(processUid)}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/copy/${encodePathSegment(processUid)}`
         );
     }
 
     private getAccountsEndpoint(accountUid: string, resource: string): string {
         return this.entrypoint.replace(
             "/projects-api/v2/projects",
-            `/accounts-api/v2/accounts/${encodeURIComponent(accountUid)}/${resource}`
+            `/accounts-api/v2/accounts/${encodePathSegment(accountUid)}/${resource}`
         );
     }
 }

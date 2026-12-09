@@ -11,6 +11,8 @@ import { CreateTargetLocaleParameters } from "../api/projects/params/create-targ
 import { GetAccountProjectTypesParameters } from "../api/projects/params/get-account-project-types-parameters";
 import { ProjectTypeGroupCode } from "../api/projects/params/project-type-group-code";
 import { CopyProjectParameters } from "../api/projects/params/copy-project-parameters";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingProjectsApi class tests.", () => {
     const projectId = "testProjectId";
@@ -337,12 +339,12 @@ describe("SmartlingProjectsApi class tests.", () => {
         });
 
         it("Encodes special characters in path segments", async () => {
-            await projectsApi.deleteTargetLocale("project/id", "fr FR");
+            await projectsApi.deleteTargetLocale("project id", "fr FR");
 
             sinon.assert.calledOnce(projectsApiFetchStub);
             sinon.assert.calledWithExactly(
                 projectsApiFetchStub,
-                "https://test.com/projects-api/v2/projects/project%2Fid/locales/fr%20FR",
+                "https://test.com/projects-api/v2/projects/project%20id/locales/fr%20FR",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -355,12 +357,12 @@ describe("SmartlingProjectsApi class tests.", () => {
         });
 
         it("Encodes special characters in accountUid", async () => {
-            await projectsApi.listProjects("account/uid");
+            await projectsApi.listProjects("account uid");
 
             sinon.assert.calledOnce(projectsApiFetchStub);
             sinon.assert.calledWithExactly(
                 projectsApiFetchStub,
-                "https://test.com/accounts-api/v2/accounts/account%2Fuid/projects",
+                "https://test.com/accounts-api/v2/accounts/account%20uid/projects",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -373,12 +375,12 @@ describe("SmartlingProjectsApi class tests.", () => {
         });
 
         it("Encodes special characters in getProjectDetails's projectId", async () => {
-            await projectsApi.getProjectDetails("project/id");
+            await projectsApi.getProjectDetails("project id");
 
             sinon.assert.calledOnce(projectsApiFetchStub);
             sinon.assert.calledWithExactly(
                 projectsApiFetchStub,
-                "https://test.com/projects-api/v2/projects/project%2Fid",
+                "https://test.com/projects-api/v2/projects/project%20id",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -430,12 +432,12 @@ describe("SmartlingProjectsApi class tests.", () => {
         });
 
         it("Encodes special characters in getAccountProjectTypes's accountUid", async () => {
-            await projectsApi.getAccountProjectTypes("account/uid");
+            await projectsApi.getAccountProjectTypes("account uid");
 
             sinon.assert.calledOnce(projectsApiFetchStub);
             sinon.assert.calledWithExactly(
                 projectsApiFetchStub,
-                "https://test.com/accounts-api/v2/accounts/account%2Fuid/project-types",
+                "https://test.com/accounts-api/v2/accounts/account%20uid/project-types",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -507,12 +509,12 @@ describe("SmartlingProjectsApi class tests.", () => {
         });
 
         it("Encodes special characters in getProjectCopyRequestStatus's path segments", async () => {
-            await projectsApi.getProjectCopyRequestStatus("project/id", "process/uid");
+            await projectsApi.getProjectCopyRequestStatus("project id", "process uid");
 
             sinon.assert.calledOnce(projectsApiFetchStub);
             sinon.assert.calledWithExactly(
                 projectsApiFetchStub,
-                "https://test.com/projects-api/v2/projects/project%2Fid/copy/process%2Fuid",
+                "https://test.com/projects-api/v2/projects/project%20id/copy/process%20uid",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -522,6 +524,59 @@ describe("SmartlingProjectsApi class tests.", () => {
                     method: "get"
                 }
             );
+        });
+    });
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getProjectDetails rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    projectsApi.getProjectDetails(bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`deleteTargetLocale rejects ${JSON.stringify(bad)} as localeId`, async () => {
+                await assert.rejects(
+                    projectsApi.deleteTargetLocale(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getProjectCopyRequestStatus rejects ${JSON.stringify(bad)} as processUid`, async () => {
+                await assert.rejects(
+                    projectsApi.getProjectCopyRequestStatus(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getProjectCopyRequestStatus rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    projectsApi.getProjectCopyRequestStatus(bad as string, "processUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listProjects rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(projectsApi.listProjects(bad as string), SmartlingException);
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getAccountProjectTypes rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    projectsApi.getAccountProjectTypes(bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(projectsApiFetchStub);
+            });
         });
     });
 });

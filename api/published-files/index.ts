@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { RecentlyPublishedFilesParameters } from "./params/recently-published-files-parameters";
@@ -18,7 +18,7 @@ export class SmartlingPublishedFilesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<PublishedFileDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectUid}/files/list/recently-published`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectUid)}/files/list/recently-published`,
             params.export()
         );
     }

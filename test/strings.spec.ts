@@ -5,6 +5,8 @@ import { FetchSourceStringsParameters } from "../api/strings/params/fetch-source
 import { CreateStringsParameters } from "../api/strings/params/create-strings-parameters";
 import { StringItemParameters } from "../api/strings/params/string-item-parameters";
 import { loggerMock, authMock, responseMock } from "./mock";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 import { SmartlingAuthApi } from "../api/auth/index";
 
 describe("SmartlingStringsApi class tests.", () => {
@@ -247,6 +249,69 @@ describe("SmartlingStringsApi class tests.", () => {
                     method: "get"
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getSourceStrings rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    stringsApi.getSourceStrings(bad as string, fetchSourceStringsParameters),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(stringsServiceApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`createStrings rejects ${JSON.stringify(bad)} as projectUid`, async () => {
+                await assert.rejects(
+                    stringsApi.createStrings(bad as string, new CreateStringsParameters()),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(stringsServiceApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getCreateStringStatus rejects ${JSON.stringify(bad)} as projectUid`, async () => {
+                await assert.rejects(
+                    stringsApi.getCreateStringStatus(bad as string, testProcessUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(stringsServiceApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getCreateStringStatus rejects ${JSON.stringify(bad)} as processUid`, async () => {
+                await assert.rejects(
+                    stringsApi.getCreateStringStatus(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(stringsServiceApiFetchStub);
+            });
+        });
+
+        it("getSourceStrings encodes projectId", async () => {
+            await stringsApi.getSourceStrings("a b", fetchSourceStringsParameters);
+
+            sinon.assert.calledWith(stringsServiceApiFetchStub, sinon.match("/a%20b/source-strings"));
+        });
+
+        it("createStrings encodes projectUid", async () => {
+            await stringsApi.createStrings("a b", new CreateStringsParameters());
+
+            sinon.assert.calledWith(stringsServiceApiFetchStub, sinon.match("/projects/a%20b"));
+        });
+
+        it("getCreateStringStatus encodes projectUid", async () => {
+            await stringsApi.getCreateStringStatus("a b", "p");
+
+            sinon.assert.calledWith(stringsServiceApiFetchStub, sinon.match("/a%20b/processes/p"));
+        });
+
+        it("getCreateStringStatus encodes processUid", async () => {
+            await stringsApi.getCreateStringStatus(projectId, "a b");
+
+            sinon.assert.calledWith(stringsServiceApiFetchStub, sinon.match("/processes/a%20b"));
         });
     });
 });

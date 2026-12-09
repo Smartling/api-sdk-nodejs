@@ -4,6 +4,8 @@ import { SmartlingPublishedFilesApi } from "../api/published-files";
 import { RecentlyPublishedFilesParameters } from "../api/published-files/params/recently-published-files-parameters";
 import { SmartlingAuthApi } from "../api/auth/index";
 import { loggerMock, authMock, responseMock } from "./mock";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingPublishedFilesApi class tests.", () => {
     let publishedFilesApi;
@@ -71,5 +73,25 @@ describe("SmartlingPublishedFilesApi class tests.", () => {
             assert.equal(e.constructor.name, "SmartlingException");
             assert.equal(e.message, "Limit must be > 0");
         }
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getRecentlyPublishedFiles rejects ${JSON.stringify(bad)} as projectUid`, async () => {
+                await assert.rejects(
+                    publishedFilesApi.getRecentlyPublishedFiles(
+                        bad, new RecentlyPublishedFilesParameters()
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(publishedFilesApiFetchStub);
+            });
+        });
+
+        it("getRecentlyPublishedFiles encodes projectUid", async () => {
+            await publishedFilesApi.getRecentlyPublishedFiles("a b", new RecentlyPublishedFilesParameters());
+
+            sinon.assert.calledWith(publishedFilesApiFetchStub, sinon.match("/projects/a%20b/files"));
+        });
     });
 });

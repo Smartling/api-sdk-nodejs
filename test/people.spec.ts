@@ -7,6 +7,8 @@ import { TeamViewFilterParameters } from "../api/people/params/team-view-filter-
 import { PeopleRole } from "../api/people/params/people-role";
 import { PeopleSortProperty } from "../api/people/params/people-sort-property";
 import { PeopleSortDirection } from "../api/people/params/people-sort-direction";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingPeopleApi class tests.", () => {
     const accountUid = "testAccountUid";
@@ -153,12 +155,21 @@ describe("SmartlingPeopleApi class tests.", () => {
     });
 
     it("encodes the account uid", async () => {
-        await peopleApi.searchAccountUsers("account/with space");
+        await peopleApi.searchAccountUsers("account with space");
 
         sinon.assert.calledWithExactly(
             fetchStub,
-            "https://test.com/people-api/v3/accounts/account%2Fwith%20space/users",
+            "https://test.com/people-api/v3/accounts/account%20with%20space/users",
             expectedRequest("{}")
         );
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`searchAccountUsers rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(peopleApi.searchAccountUsers(bad), SmartlingException);
+                sinon.assert.notCalled(fetchStub);
+            });
+        });
     });
 });

@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingListResponse } from "../http/smartling-list-response";
@@ -25,7 +25,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<ProjectIdTagDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/tags`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/tags`,
             JSON.stringify(params.export())
         );
     }
@@ -36,7 +36,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<TagDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/tags`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/tags`,
             params.export()
         );
     }
@@ -47,7 +47,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<Array<StringTagsDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/strings/tags/search`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/strings/tags/search`,
             JSON.stringify(params.export())
         );
     }
@@ -58,7 +58,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<void> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/strings/tags/add`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/strings/tags/add`,
             JSON.stringify(params.export())
         );
     }
@@ -69,7 +69,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<void> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/strings/tags/remove`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/strings/tags/remove`,
             JSON.stringify(params.export())
         );
     }
@@ -80,7 +80,7 @@ export class SmartlingTagsApi extends SmartlingBaseApi {
     ): Promise<Record<string, unknown>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/strings/tags/remove/all`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/strings/tags/remove/all`,
             JSON.stringify(params.export())
         );
     }
