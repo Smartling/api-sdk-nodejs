@@ -1,6 +1,8 @@
 import * as fs from "fs";
 import sinon from "sinon";
 import assert from "assert";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 import { authMock, loggerMock, responseMock } from "./mock";
 import { SmartlingJobBatchesApi } from "../api/job-batches";
 import { SmartlingAuthApi } from "../api/auth";
@@ -355,6 +357,36 @@ describe("SmartlingJobBatchesAPI class tests.", () => {
                     }
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getBatchStatus rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    jobBatchesApi.getBatchStatus(bad, batchUid), SmartlingException
+                );
+                sinon.assert.notCalled(jobBatchesApiFetchStub);
+            });
+
+            it(`getBatchStatus rejects ${JSON.stringify(bad)} as batchUid`, async () => {
+                await assert.rejects(
+                    jobBatchesApi.getBatchStatus(projectId, bad), SmartlingException
+                );
+                sinon.assert.notCalled(jobBatchesApiFetchStub);
+            });
+        });
+
+        it("getBatchStatus encodes projectId", async () => {
+            await jobBatchesApi.getBatchStatus("a b", batchUid);
+
+            sinon.assert.calledWith(jobBatchesApiFetchStub, sinon.match("/a%20b/batches"));
+        });
+
+        it("getBatchStatus encodes batchUid", async () => {
+            await jobBatchesApi.getBatchStatus(projectId, "a b");
+
+            sinon.assert.calledWith(jobBatchesApiFetchStub, sinon.match("/a%20b"));
         });
     });
 });

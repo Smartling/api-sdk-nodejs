@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { CreateJobParameters } from "./params/create-job-parameters";
@@ -43,7 +43,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     async createJob(projectId: string, params: CreateJobParameters): Promise<JobDetailsDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs`,
             JSON.stringify(params.export())
         );
     }
@@ -55,7 +55,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<JobDetailsDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -63,7 +63,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     async getJob(projectId: string, translationJobUid: string): Promise<JobDetailsDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}`
         );
     }
 
@@ -71,7 +71,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<Record<string, unknown>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/authorize`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/authorize`,
             JSON.stringify(params.export())
         );
     }
@@ -81,7 +81,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<FullSourceFileDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/files`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/files`,
             params.export()
         );
     }
@@ -91,7 +91,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobListItemDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs`,
             params.export()
         );
     }
@@ -102,7 +102,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobListItemDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/search`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/search`,
             JSON.stringify(params.export())
         );
     }
@@ -112,7 +112,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<AddedFileDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/file/add`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/file/add`,
             JSON.stringify(params.export())
         );
     }
@@ -122,7 +122,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<RemovedFileDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/file/remove`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/file/remove`,
             JSON.stringify(params.export())
         );
     }
@@ -132,7 +132,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<JobProgressDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/progress`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/progress`,
             params.export()
         );
     }
@@ -142,7 +142,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<FileProgressDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/file/progress`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/file/progress`,
             params.export()
         );
     }
@@ -152,7 +152,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/cancel`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/cancel`,
             JSON.stringify(params.export())
         );
     }
@@ -162,7 +162,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/close`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/close`,
             JSON.stringify(params.export())
         );
     }
@@ -172,7 +172,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}`
         );
     }
 
@@ -181,7 +181,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<AddedStringsDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/strings/add`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/add`,
             JSON.stringify(params.export())
         );
     }
@@ -191,7 +191,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<RemovedStringsDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/strings/remove`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/remove`,
             JSON.stringify(params.export())
         );
     }
@@ -201,7 +201,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobWithProcessDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/jobs/processes`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/processes`,
             JSON.stringify(params.export())
         );
     }
@@ -211,7 +211,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobLocaleCompletionDateDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(translationJobUid)}/locales-completion-dates`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/locales-completion-dates`
         );
     }
 
@@ -222,7 +222,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobScheduleDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(translationJobUid)}/schedule`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/schedule`
         );
     }
 
@@ -231,7 +231,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobByStringsDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/jobs/find-jobs-by-strings`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/find-jobs-by-strings`,
             JSON.stringify(params.export())
         );
     }
@@ -241,7 +241,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<JobCertificateLocaleDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(translationJobUid)}/certificates`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/certificates`
         );
     }
 }

@@ -1,4 +1,7 @@
+import assert from "assert";
 import sinon from "sinon";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 import { loggerMock, authMock, responseMock } from "./mock";
 import { SmartlingEstimatesApi } from "../api/estimates/index";
 import { SmartlingAuthApi } from "../api/auth/index";
@@ -237,6 +240,54 @@ describe("SmartlingEstimatesApi class tests.", () => {
                     method: "get"
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getEstimateReport rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    estimatesApi.getEstimateReport(bad, reportUid), SmartlingException
+                );
+                sinon.assert.notCalled(estimatesApiFetchStub);
+            });
+
+            it(`getEstimateReport rejects ${JSON.stringify(bad)} as reportUid`, async () => {
+                await assert.rejects(
+                    estimatesApi.getEstimateReport(projectId, bad), SmartlingException
+                );
+                sinon.assert.notCalled(estimatesApiFetchStub);
+            });
+
+            it(`getJobFuzzyEstimateReports rejects ${JSON.stringify(bad)} as translationJobUid`, async () => {
+                await assert.rejects(
+                    estimatesApi.getJobFuzzyEstimateReports(
+                        projectId, bad, new ListJobEstimateReportsParameters()
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(estimatesApiFetchStub);
+            });
+        });
+
+        it("getEstimateReport encodes projectId", async () => {
+            await estimatesApi.getEstimateReport("a b", reportUid);
+
+            sinon.assert.calledWith(estimatesApiFetchStub, sinon.match("/a%20b/reports"));
+        });
+
+        it("getEstimateReport encodes reportUid", async () => {
+            await estimatesApi.getEstimateReport(projectId, "a b");
+
+            sinon.assert.calledWith(estimatesApiFetchStub, sinon.match("/a%20b"));
+        });
+
+        it("getJobFuzzyEstimateReports encodes translationJobUid", async () => {
+            await estimatesApi.getJobFuzzyEstimateReports(
+                projectId, "a b", new ListJobEstimateReportsParameters()
+            );
+
+            sinon.assert.calledWith(estimatesApiFetchStub, sinon.match("/jobs/a%20b/reports"));
         });
     });
 });

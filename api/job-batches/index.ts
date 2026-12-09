@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import { appendToFormData } from "../http/form-data-utils";
-import { SmartlingBaseApi } from "../base";
+import { SmartlingBaseApi, encodePathSegment } from "../base";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { CreateBatchParameters } from "./params/create-batch-parameters";
@@ -51,7 +51,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     async createBatch(projectId: string, params: CreateBatchParameters): Promise<BatchDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/batches`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches`,
             JSON.stringify(params.export())
         );
     }
@@ -65,7 +65,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
         params.set("nameTemplate", nameTemplate);
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs`,
             JSON.stringify(params.export())
         );
     }
@@ -75,7 +75,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     ): Promise<BatchDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${projectId}/batches/${batchUid}`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches/${encodePathSegment(batchUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -85,7 +85,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     ): Promise<BatchDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${projectId}/batches/${batchUid}`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches/${encodePathSegment(batchUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -95,7 +95,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     ): Promise<boolean> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/batches/${batchUid}/file`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches/${encodePathSegment(batchUid)}/file`,
             params.export()
         );
     }
@@ -103,7 +103,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     async getBatchStatus(projectId: string, batchUid: string): Promise<BatchStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/batches/${batchUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches/${encodePathSegment(batchUid)}`
         );
     }
 
@@ -111,7 +111,7 @@ export class SmartlingJobBatchesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<BatchListItemDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/batches`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/batches`,
             params.export()
 
         );
