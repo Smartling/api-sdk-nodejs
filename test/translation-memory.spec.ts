@@ -20,6 +20,7 @@ import { TuTranslationQualityType } from "../api/translation-memory/params/tu-tr
 import { KeywordSearchType } from "../api/translation-memory/params/keyword-search-type";
 import { SmartlingException } from "../api/exception/index";
 import { streamToString } from "./stream-to-string";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 function formDataText(formData: { _streams: Array<unknown> }): string {
     // eslint-disable-next-line no-underscore-dangle
@@ -940,6 +941,34 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
                 tags,
                 offlineReportUids: ["offlineReport1"],
                 searchOptions
+            });
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`importTmxFile rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.importTmxFile(bad as string, new ImportTmxFileParameters().setFileFromLocalFilePath("./test/data/file.xml")),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
+            });
+        });
+
+        it("importTmxFile encodes accountUid", async () => {
+            await translationMemoryApi.importTmxFile("a b", new ImportTmxFileParameters().setFileFromLocalFilePath("./test/data/file.xml"));
+
+            sinon.assert.calledWith(fetchStub, sinon.match("/accounts/a%20b/tmx/file"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getTm rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.getTm(bad as string, "tmUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
             });
         });
     });

@@ -1,5 +1,5 @@
 import FormData from "form-data";
-import { SmartlingBaseFileApi } from "../base";
+import { SmartlingBaseFileApi, encodePathSegment } from "../base";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { DownloadFileParameters } from "./params/download-file-parameters";
@@ -31,7 +31,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<FileStatusForAllLocalesDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/file/status`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/status`,
             { fileUri }
         );
     }
@@ -41,7 +41,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<SmartlingListResponse<LastModifiedForLocale>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/file/last-modified`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/last-modified`,
             { fileUri }
         );
     }
@@ -55,7 +55,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<string> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/locales/${locale}/file`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/locales/${encodePathSegment(locale)}/file`,
             Object.assign(params.export(), { fileUri }),
             responseType
         );
@@ -70,7 +70,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
         return await SmartlingBaseFileApi.downloadResponseToTranslatedFileDto(
             await this.makeRequest(
                 "get",
-                `${this.entrypoint}/${projectId}/locales/${locale}/file`,
+                `${this.entrypoint}/${encodePathSegment(projectId)}/locales/${encodePathSegment(locale)}/file`,
                 Object.assign(params.export(), { fileUri }),
                 ResponseBodyType.RAW_RESPONSE
             )
@@ -84,7 +84,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<ArrayBuffer> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/locales/all/file/zip`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/locales/all/file/zip`,
             Object.assign(params.export(), { fileUri }),
             ResponseBodyType.ARRAY_BUFFER
         );
@@ -97,7 +97,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/file/delete`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/delete`,
             form,
             false,
             fixContentTypeHeaderCase(form)
@@ -112,7 +112,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/file/rename`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/rename`,
             form,
             false,
             fixContentTypeHeaderCase(form)
@@ -130,7 +130,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/file`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file`,
             formData,
             false,
             fixContentTypeHeaderCase(formData)
@@ -150,7 +150,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/locales/${locale}/file/import`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/locales/${encodePathSegment(locale)}/file/import`,
             formData,
             false,
             fixContentTypeHeaderCase(formData)
@@ -163,7 +163,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<SmartlingListResponse<FileStatusForProjectDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/files/list`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/files/list`,
             params.export()
         );
     }
@@ -180,7 +180,7 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
     ): Promise<ArrayBuffer | null> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/files/zip`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/files/zip`,
             JSON.stringify(params.export()),
             ResponseBodyType.ARRAY_BUFFER
         );

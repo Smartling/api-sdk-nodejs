@@ -1,7 +1,7 @@
 import string2fileStream from "string-to-file-stream";
 import FormData from "form-data";
 import { appendToFormData } from "../http/form-data-utils";
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { ContextUploadParameters } from "./params/context-upload-parameters";
 import { ContextDto } from "./dto/context-dto";
@@ -37,7 +37,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<ContextDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/contexts`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts`,
             params.export(),
             false,
             SmartlingContextApi.contextSourceHeaders(contextSource)
@@ -47,7 +47,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     async getContext(projectId: string, contextUid: string): Promise<ContextDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/contexts/${contextUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/${encodePathSegment(contextUid)}`
         );
     }
 
@@ -58,7 +58,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<ArrayBuffer | string | null> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/contexts/${contextUid}/content`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/${encodePathSegment(contextUid)}/content`,
             null,
             responseType
         );
@@ -69,7 +69,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<AsyncProcessDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/contexts/remove/async`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/remove/async`,
             JSON.stringify(params.export())
         );
     }
@@ -79,7 +79,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<AsyncMatchDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/contexts/upload-and-match-async`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/upload-and-match-async`,
             params.export(),
             false,
             SmartlingContextApi.contextSourceHeaders(contextSource)
@@ -89,14 +89,14 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     async getMatchResults(projectId: string, matchId: string): Promise<MatchStatsDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/match/${matchId}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/match/${encodePathSegment(matchId)}`
         );
     }
 
     async getProcessResults(projectId: string, processUid: string): Promise<ProcessResultDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/processes/${processUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/processes/${encodePathSegment(processUid)}`
         );
     }
 
@@ -108,7 +108,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/bindings/list${query}`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/bindings/list${query}`,
             JSON.stringify(params.export())
         );
     }
@@ -118,7 +118,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<BindingDetailsDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/bindings/remove`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/bindings/remove`,
             JSON.stringify(params.export())
         );
     }
@@ -127,7 +127,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     async delete(projectId: string, contextUid: string): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/${projectId}/contexts/${contextUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/${encodePathSegment(contextUid)}`
         );
     }
 
@@ -136,7 +136,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<ContextHttpResponse<ContextDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/contexts`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts`,
             params.export()
         );
     }
@@ -147,7 +147,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<AsyncMatchDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/contexts/${contextUid}/match/async`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/contexts/${encodePathSegment(contextUid)}/match/async`,
             JSON.stringify(params.export())
         );
     }
@@ -161,7 +161,7 @@ export class SmartlingContextApi extends SmartlingBaseApi {
     ): Promise<CreateBindingsResponseDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/bindings`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/bindings`,
             JSON.stringify(params.export())
         );
     }

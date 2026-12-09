@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import { appendToFormData } from "../http/form-data-utils";
-import { SmartlingBaseFileApi } from "../base";
+import { SmartlingBaseFileApi, encodePathSegment } from "../base";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingException } from "../exception/index";
@@ -188,7 +188,7 @@ export class SmartlingTranslationMemoryApi extends SmartlingBaseFileApi {
     ): Promise<TmxImportSummaryDto> {
         const result: TmxImportSummaryDto = await this.makeRequest(
             "post",
-            `${this.entrypoint}/tm-tmx-api/v2/accounts/${accountUid}/tmx/file`,
+            `${this.entrypoint}/tm-tmx-api/v2/accounts/${encodePathSegment(accountUid)}/tmx/file`,
             params.export()
         );
 
@@ -203,12 +203,13 @@ export class SmartlingTranslationMemoryApi extends SmartlingBaseFileApi {
     }
 
     async downloadTmxFile(accountUid: string, tmxFileKey: string): Promise<TranslatedFileDto> {
+        // tmxFileKey is base64 and may contain "/", so it must not go through encodePathSegment
         const encodedTmxFileKey = encodeURIComponent(tmxFileKey);
 
         return await SmartlingBaseFileApi.downloadResponseToTranslatedFileDto(
             await this.makeRequest(
                 "get",
-                `${this.entrypoint}/tm-tmx-api/v2/accounts/${accountUid}/tmx/file/${encodedTmxFileKey}`,
+                `${this.entrypoint}/tm-tmx-api/v2/accounts/${encodePathSegment(accountUid)}/tmx/file/${encodedTmxFileKey}`,
                 null,
                 ResponseBodyType.RAW_RESPONSE
             )
@@ -314,7 +315,7 @@ export class SmartlingTranslationMemoryApi extends SmartlingBaseFileApi {
     ): Promise<T | null> {
         const response: Response = await this.makeRequest(
             "post",
-            `${this.entrypoint}/tm-graphql-api/v2/accounts/${accountUid}/graphql`,
+            `${this.entrypoint}/tm-graphql-api/v2/accounts/${encodePathSegment(accountUid)}/graphql`,
             JSON.stringify({ query, variables }),
             ResponseBodyType.RAW_RESPONSE
         );

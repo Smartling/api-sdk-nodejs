@@ -8,6 +8,7 @@ import { DownloadFileParameters } from "../api/files/params/download-file-parame
 import { DownloadFileWithMetadataParameters } from "../api/files/params/download-file-with-metadata-parameters";
 import { UploadFileParameters } from "../api/files/params/upload-file-parameters";
 import { SmartlingAuthApi } from "../api/auth/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 import { FileType } from "../api/files/params/file-type";
 import { streamToString } from "./stream-to-string";
 import { DownloadFileAllTranslationsParameters } from "../api/files/params/download-file-all-translations-parameters";
@@ -964,6 +965,42 @@ describe("SmartlingFilesApi class tests.", () => {
                     )
                 );
             });
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getStatusForAllLocales rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    filesApi.getStatusForAllLocales(bad as string, fileUri),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(filesApiFetchStub);
+            });
+        });
+
+        it("getStatusForAllLocales encodes projectId", async () => {
+            await filesApi.getStatusForAllLocales("a b", fileUri);
+
+            sinon.assert.calledWith(filesApiFetchStub, sinon.match("/a%20b/file/status"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadFile rejects ${JSON.stringify(bad)} as locale`, async () => {
+                await assert.rejects(
+                    filesApi.downloadFile(
+                        projectId, fileUri, bad as string, new DownloadFileParameters()
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(filesApiFetchStub);
+            });
+        });
+
+        it("downloadFile encodes locale", async () => {
+            await filesApi.downloadFile(projectId, fileUri, "a b", new DownloadFileParameters());
+
+            sinon.assert.calledWith(filesApiFetchStub, sinon.match("/locales/a%20b/file"));
         });
     });
 });

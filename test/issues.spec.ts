@@ -23,6 +23,8 @@ import { UpdateIssueTypeParameters } from "../api/issues/params/update-issue-typ
 import { CountAccountIssuesParameters } from "../api/issues/params/count-account-issues-parameters";
 import { IssueSortField } from "../api/issues/enums/issue-sort-field";
 import { Order } from "../api/parameters/order";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingIssuesAPI class tests.", () => {
     const accountUid = "testAccountUid";
@@ -619,6 +621,72 @@ describe("SmartlingIssuesAPI class tests.", () => {
             params.setLimit(0).setOffset(0);
             assert.equal(params.export().limit, 0);
             assert.equal(params.export().offset, 0);
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getIssueDetails rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    issuesApi.getIssueDetails(bad, issueUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(issuesServiceApiFetchStub);
+            });
+        });
+
+        it("getIssueDetails encodes projectId", async () => {
+            await issuesApi.getIssueDetails("a b", issueUid);
+
+            sinon.assert.calledWith(issuesServiceApiFetchStub, sinon.match("/projects/a%20b/issues/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getIssueDetails rejects ${JSON.stringify(bad)} as issueUid`, async () => {
+                await assert.rejects(
+                    issuesApi.getIssueDetails(projectId, bad),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(issuesServiceApiFetchStub);
+            });
+        });
+
+        it("getIssueDetails encodes issueUid", async () => {
+            await issuesApi.getIssueDetails(projectId, "a b");
+
+            sinon.assert.calledWith(issuesServiceApiFetchStub, sinon.match("/issues/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getIssueCommentDetails rejects ${JSON.stringify(bad)} as issueCommentUid`, async () => {
+                await assert.rejects(
+                    issuesApi.getIssueCommentDetails(projectId, issueUid, bad),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(issuesServiceApiFetchStub);
+            });
+        });
+
+        it("getIssueCommentDetails encodes issueCommentUid", async () => {
+            await issuesApi.getIssueCommentDetails(projectId, issueUid, "a b");
+
+            sinon.assert.calledWith(issuesServiceApiFetchStub, sinon.match("/comments/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`findAccountIssues rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    issuesApi.findAccountIssues(bad, new FindAccountIssuesParameters()),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(issuesServiceApiFetchStub);
+            });
+        });
+
+        it("findAccountIssues encodes accountUid", async () => {
+            await issuesApi.findAccountIssues("a b", new FindAccountIssuesParameters());
+
+            sinon.assert.calledWith(issuesServiceApiFetchStub, sinon.match("/accounts/a%20b/issues/list"));
         });
     });
 });
