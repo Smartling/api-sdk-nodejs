@@ -14,6 +14,16 @@ export class ListJobsParameters extends BaseParameters {
         return this;
     }
 
+    setJobNumber(jobNumber: string): ListJobsParameters {
+        if (jobNumber.trim().length === 0) {
+            throw new SmartlingException("Job number should not be blank.");
+        }
+
+        this.set("jobNumber", jobNumber);
+
+        return this;
+    }
+
     setLimit(limit: number): ListJobsParameters {
         if (limit > 0) {
             this.set("limit", limit);

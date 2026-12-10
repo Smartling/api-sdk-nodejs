@@ -231,6 +231,33 @@ describe("SmartlingJobsAPI class tests.", () => {
             );
         });
 
+        it("List jobs by job number", async () => {
+            const params = new ListJobsParameters().setJobNumber("BNTL-5888");
+
+            await jobApi.listJobs(projectId, params);
+
+            sinon.assert.calledOnce(jobServiceApiFetchStub);
+            sinon.assert.calledWithExactly(
+                jobServiceApiFetchStub,
+                `https://test.com/jobs-api/v3/projects/${projectId}/jobs?jobNumber=BNTL-5888`,
+                {
+                    headers: {
+                        Authorization: "test_token_type test_access_token",
+                        "Content-Type": "application/json",
+                        "User-Agent": "test_user_agent"
+                    },
+                    method: "get"
+                }
+            );
+        });
+
+        it("rejects a blank job number when listing jobs", () => {
+            assert.throws(
+                () => new ListJobsParameters().setJobNumber("   "),
+                SmartlingException
+            );
+        });
+
         it("Get job progress", async () => {
             const params = new JobProgressParameters();
 
