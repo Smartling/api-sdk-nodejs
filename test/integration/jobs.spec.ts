@@ -23,6 +23,7 @@ import { UploadFileParameters } from "../../api/files/params/upload-file-paramet
 import { FileType } from "../../api/files/params/file-type";
 import { logResponse } from "./helpers/log-response";
 import { buildApi } from "./helpers/build-api";
+import { addFileToJobWhenUnlocked } from "./helpers/add-file-to-job-when-unlocked";
 
 dotenv.config();
 
@@ -135,7 +136,8 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
     });
 
     it("adds a file to a job", async () => {
-        const added = await jobsApi.addFileToJob(
+        const added = await addFileToJobWhenUnlocked(
+            jobsApi,
             projectId,
             jobUid,
             new AddFileParameters().setFileUri(fileUri).setTargetLocaleIds(targetLocaleIds)
@@ -310,7 +312,8 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
     });
 
     it("moves a file's strings from another job with moveEnabled", async () => {
-        const added = await jobsApi.addFileToJob(
+        const added = await addFileToJobWhenUnlocked(
+            jobsApi,
             projectId,
             secondJobUid,
             new AddFileParameters()
