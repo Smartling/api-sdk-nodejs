@@ -234,7 +234,7 @@ describe("SmartlingLocaleMappingsApi class tests.", () => {
                 sinon.assert.notCalled(fetchStub);
             });
         });
-        REJECTED_PATH_SEGMENTS.filter((bad) => bad !== null && bad !== undefined && bad !== "").forEach((bad) => {
+        REJECTED_PATH_SEGMENTS.filter(Boolean).forEach((bad) => {
             it(`createMappingForAccount rejects ${JSON.stringify(bad)} as integrationId`, async () => {
                 await assert.rejects(
                     localeMappingsApi.createMappingForAccount("test_account", mappingParams(), bad),
