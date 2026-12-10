@@ -270,7 +270,7 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
             warnStub.restore();
         });
 
-        ["", ".", ".."].forEach((tmxFileKey) => {
+        ["", ".", "..", "a/../b", "a/b", "a%2Fb", "a?b"].forEach((tmxFileKey) => {
             it(`Download TMX file rejects ${JSON.stringify(tmxFileKey)} as tmxFileKey`, async () => {
                 await assert.rejects(
                     translationMemoryApi.downloadTmxFile(accountUid, tmxFileKey),
@@ -303,11 +303,11 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
 
             // A real tmxDownloadKey is base64 and can contain "+"/"/"/"=" - all of which must be
             // percent-encoded or they'd be misread as URL path/query syntax.
-            const result = await translationMemoryApi.downloadTmxFile(accountUid, "a+b/c==");
+            const result = await translationMemoryApi.downloadTmxFile(accountUid, "YWJj+MTIzOjE=");
 
             sinon.assert.calledOnceWithExactly(
                 fetchStub,
-                `https://test.com/tm-tmx-api/v2/accounts/${accountUid}/tmx/file/a%2Bb%2Fc%3D%3D`,
+                `https://test.com/tm-tmx-api/v2/accounts/${accountUid}/tmx/file/YWJj%2BMTIzOjE%3D`,
                 {
                     method: "get",
                     headers: {
