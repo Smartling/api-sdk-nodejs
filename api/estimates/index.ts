@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingListResponse } from "../http/smartling-list-response";
@@ -23,7 +23,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<EstimateReportDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/reports/fuzzy`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/reports/fuzzy`,
             params.export()
         );
     }
@@ -33,7 +33,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<GeneratedEstimateReportDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/reports/fuzzy`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/reports/fuzzy`,
             JSON.stringify(params.export())
         );
     }
@@ -43,7 +43,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<EstimateReportDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/reports/cost`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/reports/cost`,
             params.export()
         );
     }
@@ -53,7 +53,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<GeneratedEstimateReportDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectId}/jobs/${translationJobUid}/reports/cost`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/reports/cost`,
             JSON.stringify(params.export())
         );
     }
@@ -61,14 +61,14 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     async getEstimateReport(projectId: string, reportUid: string): Promise<EstimateReportDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/reports/${reportUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/reports/${encodePathSegment(reportUid)}`
         );
     }
 
     async deleteEstimateReport(projectId: string, reportUid: string): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/${projectId}/reports/${reportUid}`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/reports/${encodePathSegment(reportUid)}`
         );
     }
 
@@ -77,7 +77,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<EstimateReportStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/reports/${reportUid}/status`
+            `${this.entrypoint}/${encodePathSegment(projectId)}/reports/${encodePathSegment(reportUid)}/status`
         );
     }
 
@@ -86,7 +86,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     ): Promise<EstimateReportTagsDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/${projectId}/reports/${reportUid}/tags`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/reports/${encodePathSegment(reportUid)}/tags`,
             JSON.stringify(params.export())
         );
     }
@@ -94,7 +94,7 @@ export class SmartlingEstimatesApi extends SmartlingBaseApi {
     async downloadEstimateReport(projectId: string, reportUid: string): Promise<ArrayBuffer> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/reports/${reportUid}/download`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/reports/${encodePathSegment(reportUid)}/download`,
             { format: "csv" },
             ResponseBodyType.ARRAY_BUFFER
         );

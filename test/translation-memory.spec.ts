@@ -20,6 +20,7 @@ import { TuTranslationQualityType } from "../api/translation-memory/params/tu-tr
 import { KeywordSearchType } from "../api/translation-memory/params/keyword-search-type";
 import { SmartlingException } from "../api/exception/index";
 import { streamToString } from "./stream-to-string";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 function formDataText(formData: { _streams: Array<unknown> }): string {
     // eslint-disable-next-line no-underscore-dangle
@@ -269,6 +270,16 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
             warnStub.restore();
         });
 
+        ["", ".", "..", "a/../b", "a/b", "a%2Fb", "a?b"].forEach((tmxFileKey) => {
+            it(`Download TMX file rejects ${JSON.stringify(tmxFileKey)} as tmxFileKey`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.downloadTmxFile(accountUid, tmxFileKey),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
+            });
+        });
+
         it("Download TMX file", async () => {
             const downloadResponseMock = {
                 status: 200,
@@ -292,11 +303,11 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
 
             // A real tmxDownloadKey is base64 and can contain "+"/"/"/"=" - all of which must be
             // percent-encoded or they'd be misread as URL path/query syntax.
-            const result = await translationMemoryApi.downloadTmxFile(accountUid, "a+b/c==");
+            const result = await translationMemoryApi.downloadTmxFile(accountUid, "YWJj+MTIzOjE=");
 
             sinon.assert.calledOnceWithExactly(
                 fetchStub,
-                `https://test.com/tm-tmx-api/v2/accounts/${accountUid}/tmx/file/a%2Bb%2Fc%3D%3D`,
+                `https://test.com/tm-tmx-api/v2/accounts/${accountUid}/tmx/file/YWJj%2BMTIzOjE%3D`,
                 {
                     method: "get",
                     headers: {
@@ -940,6 +951,34 @@ describe("SmartlingTranslationMemoryApi class tests.", () => {
                 tags,
                 offlineReportUids: ["offlineReport1"],
                 searchOptions
+            });
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`importTmxFile rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.importTmxFile(bad as string, new ImportTmxFileParameters().setFileFromLocalFilePath("./test/data/file.xml")),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
+            });
+        });
+
+        it("importTmxFile encodes accountUid", async () => {
+            await translationMemoryApi.importTmxFile("a b", new ImportTmxFileParameters().setFileFromLocalFilePath("./test/data/file.xml"));
+
+            sinon.assert.calledWith(fetchStub, sinon.match("/accounts/a%20b/tmx/file"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getTm rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    translationMemoryApi.getTm(bad as string, "tmUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fetchStub);
             });
         });
     });

@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { FetchSourceStringsParameters } from "./params/fetch-source-strings-parameters";
 import { CreateStringsParameters } from "./params/create-strings-parameters";
@@ -20,7 +20,7 @@ export class SmartlingStringsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<SourceStringDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectId}/source-strings`,
+            `${this.entrypoint}/${encodePathSegment(projectId)}/source-strings`,
             params.export()
         );
     }
@@ -31,7 +31,7 @@ export class SmartlingStringsApi extends SmartlingBaseApi {
     ): Promise<CreateStringsResponseDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${projectUid}`,
+            `${this.entrypoint}/${encodePathSegment(projectUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -42,7 +42,7 @@ export class SmartlingStringsApi extends SmartlingBaseApi {
     ): Promise<ProcessStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${projectUid}/processes/${processUid}`
+            `${this.entrypoint}/${encodePathSegment(projectUid)}/processes/${encodePathSegment(processUid)}`
         );
     }
 }

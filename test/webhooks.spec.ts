@@ -12,6 +12,7 @@ import {
 import { SmartlingAuthApi } from "../api/auth";
 import { SmartlingException } from "../api/exception";
 import { loggerMock, authMock, responseMock } from "./mock";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingWebhooksApi class tests.", () => {
     const accountUid = "testAccountUid";
@@ -606,5 +607,55 @@ describe("SmartlingWebhooksApi class tests.", () => {
                 method: "post"
             }
         );
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getSubscription rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    webhooksApi.getSubscription(bad as string, "subscriptionUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(webhooksApiFetchStub);
+            });
+        });
+
+        it("getSubscription encodes accountUid", async () => {
+            await webhooksApi.getSubscription("a b", "subscriptionUid");
+
+            sinon.assert.calledWith(webhooksApiFetchStub, sinon.match("/accounts/a%20b/subscriptions/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getSubscription rejects ${JSON.stringify(bad)} as subscriptionUid`, async () => {
+                await assert.rejects(
+                    webhooksApi.getSubscription(accountUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(webhooksApiFetchStub);
+            });
+        });
+
+        it("getSubscription encodes subscriptionUid", async () => {
+            await webhooksApi.getSubscription(accountUid, "a b");
+
+            sinon.assert.calledWith(webhooksApiFetchStub, sinon.match("/subscriptions/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getSubscriptionEvent rejects ${JSON.stringify(bad)} as eventId`, async () => {
+                await assert.rejects(
+                    webhooksApi.getSubscriptionEvent(accountUid, "subscriptionUid", bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(webhooksApiFetchStub);
+            });
+        });
+
+        it("getSubscriptionEvent encodes eventId", async () => {
+            await webhooksApi.getSubscriptionEvent(accountUid, "subscriptionUid", "a b");
+
+            sinon.assert.calledWith(webhooksApiFetchStub, sinon.match("/events/a%20b"));
+        });
     });
 });

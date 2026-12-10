@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base";
+import { SmartlingBaseApi, encodePathSegment } from "../base";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingListResponse } from "../http/smartling-list-response";
@@ -22,169 +22,169 @@ export class SmartlingWebhooksApi extends SmartlingBaseApi {
         this.entrypoint = `${smartlingApiBaseUrl}/webhooks-api/v2`;
     }
 
-    getSubscriptions(
+    async getSubscriptions(
         accountUid: string
     ): Promise<SmartlingListResponse<SubscriptionDto>> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions`
         );
     }
 
-    getSubscription(
+    async getSubscription(
         accountUid: string,
         subscriptionUid: string
     ): Promise<SubscriptionDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}`
         );
     }
 
-    createSubscription(
+    async createSubscription(
         accountUid: string,
         params: CreateSubscriptionParameters
     ): Promise<SubscriptionDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions`,
             JSON.stringify(params.export())
         );
     }
 
-    updateSubscription(
+    async updateSubscription(
         accountUid: string,
         subscriptionUid: string,
         params: UpdateSubscriptionParameters
     ): Promise<SubscriptionDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}`,
             JSON.stringify(params.export())
         );
     }
 
-    deleteSubscription(
+    async deleteSubscription(
         accountUid: string,
         subscriptionUid: string
     ): Promise<void> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "delete",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}`
         );
     }
 
-    enableSubscription(
+    async enableSubscription(
         accountUid: string,
         subscriptionUid: string
     ): Promise<void> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/enable`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/enable`
         );
     }
 
-    disableSubscription(
+    async disableSubscription(
         accountUid: string,
         subscriptionUid: string
     ): Promise<void> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/disable`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/disable`
         );
     }
 
-    testSubscription(
+    async testSubscription(
         accountUid: string,
         subscriptionUid: string
     ): Promise<void> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/test`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/test`
         );
     }
 
-    getSubscriptionSecret(
+    async getSubscriptionSecret(
         accountUid: string,
         subscriptionUid: string
     ): Promise<SubscriptionSecretDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/secret`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/secret`
         );
     }
 
-    updateSubscriptionSecret(
+    async updateSubscriptionSecret(
         accountUid: string,
         subscriptionUid: string,
         params: UpdateSubscriptionSecretParameters
     ): Promise<SubscriptionSecretDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/secret`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/secret`,
             JSON.stringify(params.export())
         );
     }
 
-    getSubscriptionStatistics(
+    async getSubscriptionStatistics(
         accountUid: string,
         subscriptionUid: string
     ): Promise<SubscriptionStatisticsDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/statistics`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/statistics`
         );
     }
 
-    getSubscriptionEvents(
+    async getSubscriptionEvents(
         accountUid: string,
         subscriptionUid: string,
         params?: GetSubscriptionEventsParameters
     ): Promise<ScrollableResponse<SubscriptionAttemptedEventDto>> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/events`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/events`,
             params ? params.export() : undefined
         );
     }
 
-    getSubscriptionEvent(
+    async getSubscriptionEvent(
         accountUid: string,
         subscriptionUid: string,
         eventId: string
     ): Promise<SubscriptionEventDto> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/events/${eventId}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/events/${encodePathSegment(eventId)}`
         );
     }
 
-    getSubscriptionEventAttempts(
+    async getSubscriptionEventAttempts(
         accountUid: string,
         subscriptionUid: string,
         eventId: string
     ): Promise<SmartlingListResponse<SubscriptionEventAttemptDto>> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/events/${eventId}/attempts`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/events/${encodePathSegment(eventId)}/attempts`
         );
     }
 
-    sendSubscriptionEvent(
+    async sendSubscriptionEvent(
         accountUid: string,
         subscriptionUid: string,
         eventId: string
     ): Promise<void> {
-        return this.makeRequest(
+        return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/subscriptions/${subscriptionUid}/events/${eventId}/send`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/subscriptions/${encodePathSegment(subscriptionUid)}/events/${encodePathSegment(eventId)}/send`
         );
     }
 
-    getAvailableEventTypes(accountUid: string): Promise<WebhookEventTypeDto[]> {
-        return this.makeRequest(
+    async getAvailableEventTypes(accountUid: string): Promise<WebhookEventTypeDto[]> {
+        return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/available-event-types`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/available-event-types`
         );
     }
 }

@@ -1,5 +1,7 @@
 import * as sinon from "sinon";
 import * as assert from "assert";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 import { loggerMock, authMock, responseMock } from "./mock";
 import { SmartlingTagsApi } from "../api/tags/index";
 import { SmartlingAuthApi } from "../api/auth/index";
@@ -467,6 +469,39 @@ describe("SmartlingTagsAPI class tests.", () => {
             // Should not throw
             params.setTags([maxLengthTag]);
             assert.deepStrictEqual(params.export().tags, [maxLengthTag]);
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listAccountTags rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    tagsApi.listAccountTags(bad, new ListAccountTagsParameters()),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(tagsServiceApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listProjectTags rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    tagsApi.listProjectTags(bad, new ListProjectTagsParameters()),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(tagsServiceApiFetchStub);
+            });
+        });
+
+        it("listAccountTags encodes accountUid", async () => {
+            await tagsApi.listAccountTags("a b", new ListAccountTagsParameters());
+
+            sinon.assert.calledWith(tagsServiceApiFetchStub, sinon.match("/accounts/a%20b/tags"));
+        });
+
+        it("listProjectTags encodes projectId", async () => {
+            await tagsApi.listProjectTags("a b", new ListProjectTagsParameters());
+
+            sinon.assert.calledWith(tagsServiceApiFetchStub, sinon.match("/projects/a%20b/tags"));
         });
     });
 });

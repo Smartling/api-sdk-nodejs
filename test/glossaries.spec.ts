@@ -20,6 +20,8 @@ import { streamToString } from "./stream-to-string";
 import { InitializeImportParameters } from "../api/glossaries/params/initialize-import-parameters";
 import { ImportFileMediaType } from "../api/glossaries/enums/import-file-media-type";
 import { CreateLabelParameters } from "../api/glossaries/params/create-label-parameters";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingGlossariesApi class tests.", () => {
     const accountUid = "testAccountUid";
@@ -748,6 +750,88 @@ describe("SmartlingGlossariesApi class tests.", () => {
                     method: "delete"
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getGlossary rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    glossariesApi.getGlossary(bad as string, glossaryUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(glossariesApiFetchStub);
+            });
+        });
+
+        it("getGlossary encodes accountUid", async () => {
+            await glossariesApi.getGlossary("a b", glossaryUid);
+
+            sinon.assert.calledWith(glossariesApiFetchStub, sinon.match("/accounts/a%20b/glossaries/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getGlossary rejects ${JSON.stringify(bad)} as glossaryUid`, async () => {
+                await assert.rejects(
+                    glossariesApi.getGlossary(accountUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(glossariesApiFetchStub);
+            });
+        });
+
+        it("getGlossary encodes glossaryUid", async () => {
+            await glossariesApi.getGlossary(accountUid, "a b");
+
+            sinon.assert.calledWith(glossariesApiFetchStub, sinon.match("/glossaries/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`readGlossaryEntry rejects ${JSON.stringify(bad)} as entryUid`, async () => {
+                await assert.rejects(
+                    glossariesApi.readGlossaryEntry(accountUid, glossaryUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(glossariesApiFetchStub);
+            });
+        });
+
+        it("readGlossaryEntry encodes entryUid", async () => {
+            await glossariesApi.readGlossaryEntry(accountUid, glossaryUid, "a b");
+
+            sinon.assert.calledWith(glossariesApiFetchStub, sinon.match("/entries/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`importStatus rejects ${JSON.stringify(bad)} as importUid`, async () => {
+                await assert.rejects(
+                    glossariesApi.importStatus(accountUid, glossaryUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(glossariesApiFetchStub);
+            });
+        });
+
+        it("importStatus encodes importUid", async () => {
+            await glossariesApi.importStatus(accountUid, glossaryUid, "a b");
+
+            sinon.assert.calledWith(glossariesApiFetchStub, sinon.match("/import/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`deleteGlossaryLabel rejects ${JSON.stringify(bad)} as labelUid`, async () => {
+                await assert.rejects(
+                    glossariesApi.deleteGlossaryLabel(accountUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(glossariesApiFetchStub);
+            });
+        });
+
+        it("deleteGlossaryLabel encodes labelUid", async () => {
+            await glossariesApi.deleteGlossaryLabel(accountUid, "a b");
+
+            sinon.assert.calledWith(glossariesApiFetchStub, sinon.match("/labels/a%20b"));
         });
     });
 });

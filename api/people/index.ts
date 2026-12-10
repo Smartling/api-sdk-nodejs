@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { TeamViewFilterParameters } from "./params/team-view-filter-parameters";
@@ -18,7 +18,7 @@ export class SmartlingPeopleApi extends SmartlingBaseApi {
     ): Promise<PeopleOffsetPageResponse<TeamViewItemDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${encodeURIComponent(accountUid)}/users`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/users`,
             JSON.stringify(params.export())
         );
     }

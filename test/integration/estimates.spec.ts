@@ -17,6 +17,7 @@ import { ModifyEstimateReportTagsParameters } from "../../api/estimates/params/m
 import { JobContentType } from "../../api/estimates/params/job-content-type";
 import { EstimateReportStatus } from "../../api/estimates/params/estimate-report-status";
 import { logResponse } from "./helpers/log-response";
+import { addFileToJobWhenUnlocked } from "./helpers/add-file-to-job-when-unlocked";
 
 dotenv.config();
 
@@ -123,7 +124,8 @@ describe("SmartlingEstimatesApi integration tests.", function integrationSuite()
 
         logResponse("uploadFile", uploaded);
 
-        const addedFile = await jobsApi.addFileToJob(
+        const addedFile = await addFileToJobWhenUnlocked(
+            jobsApi,
             projectId,
             translationJobUid,
             new AddFileParameters().setFileUri(fileUri).setTargetLocaleIds(targetLocaleIds)

@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import { fixContentTypeHeaderCase, appendToFormData } from "../http/form-data-utils";
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { GlossaryDto } from "./dto/glossary-dto";
@@ -39,7 +39,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<GlossaryDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/search`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/search`,
             JSON.stringify(parameters.export())
         );
     }
@@ -47,7 +47,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     async getGlossary(accountUid: string, glossaryUid: string): Promise<GlossaryDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}`
         );
     }
 
@@ -57,7 +57,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries`,
             JSON.stringify(parameters.export())
         );
     }
@@ -69,7 +69,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}`,
             JSON.stringify(parameters.export())
         );
     }
@@ -80,7 +80,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryUidsDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/archive`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/archive`,
             JSON.stringify(parameters.export())
         );
     }
@@ -91,7 +91,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryUidsDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/unarchive`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/unarchive`,
             JSON.stringify(parameters.export())
         );
     }
@@ -102,7 +102,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<GlossaryEntriesCountDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/search/count`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/search/count`,
             JSON.stringify(parameters.export())
         );
     }
@@ -114,7 +114,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryEntryDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries`,
             JSON.stringify(parameters.export())
         );
     }
@@ -126,7 +126,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryEntryDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/${entryUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/${encodePathSegment(entryUid)}`
         );
     }
 
@@ -138,7 +138,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryEntryDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/${entryUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/${encodePathSegment(entryUid)}`,
             JSON.stringify(parameters.export())
         );
     }
@@ -150,7 +150,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<GlossaryEntryDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/search`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/search`,
             JSON.stringify(parameters.export())
         );
     }
@@ -162,7 +162,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/archive`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/archive`,
             JSON.stringify(parameters.export())
         );
     }
@@ -174,7 +174,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/unarchive`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/unarchive`,
             JSON.stringify(parameters.export())
         );
     }
@@ -186,7 +186,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/delete`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/delete`,
             JSON.stringify(parameters.export())
         );
     }
@@ -198,7 +198,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/add-labels`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/add-labels`,
             JSON.stringify(parameters.export())
         );
     }
@@ -210,7 +210,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/remove-labels`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/remove-labels`,
             JSON.stringify(parameters.export())
         );
     }
@@ -222,7 +222,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<OperationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/authorization`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/authorization`,
             JSON.stringify(parameters.export())
         );
     }
@@ -247,7 +247,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/import`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/import`,
             formData,
             false,
             fixContentTypeHeaderCase(formData)
@@ -261,7 +261,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryImportStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/import/${importUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/import/${encodePathSegment(importUid)}`
         );
     }
 
@@ -272,14 +272,14 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<GlossaryImportStatusDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/import/${importUid}/confirm`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/import/${encodePathSegment(importUid)}/confirm`
         );
     }
 
     async readAllGlossaryLabels(accountUid: string): Promise<SmartlingListResponse<LabelDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/labels`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/labels`
         );
     }
 
@@ -289,7 +289,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<LabelDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/labels`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/labels`,
             JSON.stringify(parameters.export())
         );
     }
@@ -301,7 +301,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<LabelDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/labels/${labelUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/labels/${encodePathSegment(labelUid)}`,
             JSON.stringify(parameters.export())
         );
     }
@@ -309,7 +309,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     async deleteGlossaryLabel(accountUid: string, labelUid: string): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/accounts/${accountUid}/labels/${labelUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/labels/${encodePathSegment(labelUid)}`
         );
     }
 
@@ -320,7 +320,7 @@ export class SmartlingGlossariesApi extends SmartlingBaseApi {
     ): Promise<string> {
         return this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/glossaries/${glossaryUid}/entries/download`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/glossaries/${encodePathSegment(glossaryUid)}/entries/download`,
             JSON.stringify(parameters.export()),
             ResponseBodyType.TEXT
         );

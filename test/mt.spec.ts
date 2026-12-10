@@ -5,6 +5,7 @@ import { SmartlingMTParameters } from "../api/mt/params/smartling-mt-parameters"
 import { SmartlingAuthApi } from "../api/auth/index";
 import { SmartlingException } from "../api/exception/index";
 import { loggerMock, authMock, responseMock } from "./mock";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlinMachineTranslationsApi class tests.", () => {
     const accountUid = "testAccountUid";
@@ -162,5 +163,23 @@ describe("SmartlinMachineTranslationsApi class tests.", () => {
         } catch (e) {
             assert.ok(e instanceof SmartlingException);
         }
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`translate rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    mtApi.translate(bad, new SmartlingMTParameters("en-US", "es-ES", [{ key: "k", sourceText: "t" }])),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(mtApiFetchStub);
+            });
+        });
+
+        it("translate encodes accountUid", async () => {
+            await mtApi.translate("a b", new SmartlingMTParameters("en-US", "es-ES", [{ key: "k", sourceText: "t" }]));
+
+            sinon.assert.calledWith(mtApiFetchStub, sinon.match("/a%20b/smartling-mt"));
+        });
     });
 });

@@ -13,6 +13,20 @@ Engines support
 * `1.x.x` - node < 18
 * `2.x.x` - node >= 18
 
+Path segments
+-------------
+
+Identifiers such as `projectId`, `accountUid` or `translationJobUid` are placed into the request path as exactly one segment.
+Pass the raw value: the SDK encodes it and does not expect it to be encoded already.
+
+A `SmartlingException` is thrown, and no request is sent, when a path segment is:
+* not a string or a finite number, or an empty string;
+* `.` or `..`;
+* containing `/`, `\`, `?`, `#`, `;`, a control character or `%`. `%` is rejected so that an already percent-encoded value is never encoded twice.
+
+Values that can contain `/`, such as `fileUri`, are sent in the query string or the body instead.
+The same validation is available as `encodePathSegment` for code that builds Smartling API paths itself.
+
 Publishing to NPM
 -----------------
 

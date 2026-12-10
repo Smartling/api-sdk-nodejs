@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingMTParameters } from "./params/smartling-mt-parameters";
@@ -18,7 +18,7 @@ export class SmartlingMachineTranslationsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<TranslationTextItemDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${accountUid}/smartling-mt`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/smartling-mt`,
             JSON.stringify(params.export())
         );
     }

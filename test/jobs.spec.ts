@@ -24,6 +24,7 @@ import { GetJobsWithProcessesParameters } from "../api/jobs/params/get-jobs-with
 import { FindJobsByStringsParameters } from "../api/jobs/params/find-jobs-by-strings-parameters";
 import { SearchJobsParameters } from "../api/jobs/params/search-jobs-parameters";
 import { JobCertificateStatus } from "../api/jobs/params/job-certificate-status";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingJobsAPI class tests.", () => {
     const projectId = "testProjectId";
@@ -610,11 +611,11 @@ describe("SmartlingJobsAPI class tests.", () => {
 
     describe("path encoding of the new methods", () => {
         it("encodes the project and job uids", async () => {
-            await jobApi.getJobSchedule("project/id", "job uid");
+            await jobApi.getJobSchedule("project id", "job uid");
 
             sinon.assert.calledWithExactly(
                 jobServiceApiFetchStub,
-                "https://test.com/jobs-api/v3/projects/project%2Fid/jobs/job%20uid/schedule",
+                "https://test.com/jobs-api/v3/projects/project%20id/jobs/job%20uid/schedule",
                 sinon.match.object
             );
         });
@@ -754,12 +755,12 @@ describe("SmartlingJobsAPI class tests.", () => {
                 JSON.stringify({ response: { data: { items: [], totalCount: 0 } } })
             );
 
-            await jobApi.getJobCertificates("project/id", "job uid");
+            await jobApi.getJobCertificates("project id", "job uid");
 
             sinon.assert.calledOnce(jobServiceApiFetchStub);
             sinon.assert.calledWithExactly(
                 jobServiceApiFetchStub,
-                "https://test.com/jobs-api/v3/projects/project%2Fid/jobs/job%20uid/certificates",
+                "https://test.com/jobs-api/v3/projects/project%20id/jobs/job%20uid/certificates",
                 {
                     headers: {
                         Authorization: "test_token_type test_access_token",
@@ -821,6 +822,56 @@ describe("SmartlingJobsAPI class tests.", () => {
             assert.strictEqual(result.items[1].certificate.attachmentUid, null);
             assert.strictEqual(result.items[2].status, JobCertificateStatus.FAILED);
             assert.strictEqual(result.items[2].error, "Certified download generation failed.");
+        });
+    });
+
+    describe("path segments", () => {
+        const withProjectAndJob = [
+            "getJob", "getJobSchedule", "getJobCertificates", "getJobLocalesCompletionDates"
+        ];
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            withProjectAndJob.forEach((method) => {
+                it(`${method} rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                    await assert.rejects(jobApi[method](bad, jobUid), SmartlingException);
+                    sinon.assert.notCalled(jobServiceApiFetchStub);
+                });
+
+                it(`${method} rejects ${JSON.stringify(bad)} as translationJobUid`, async () => {
+                    await assert.rejects(jobApi[method](projectId, bad), SmartlingException);
+                    sinon.assert.notCalled(jobServiceApiFetchStub);
+                });
+            });
+
+            it(`getJobsWithActiveProcess rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    jobApi.getJobsWithActiveProcess(
+                        bad, new GetJobsWithProcessesParameters().setTranslationJobUids(["job1"])
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
+            it(`findJobsByStrings rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    jobApi.findJobsByStrings(bad, new FindJobsByStringsParameters().setHashcodes(["hash1"])),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+        });
+
+        it("getJob encodes projectId", async () => {
+            await jobApi.getJob("a b", jobUid);
+
+            sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/a%20b/jobs"));
+        });
+
+        it("getJob encodes translationJobUid", async () => {
+            await jobApi.getJob(projectId, "a b");
+
+            sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/a%20b"));
         });
     });
 });

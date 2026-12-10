@@ -1,5 +1,5 @@
 import FormData from "form-data";
-import { SmartlingBaseFileApi } from "../base";
+import { SmartlingBaseFileApi, encodePathSegment } from "../base";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { FtsUploadedFileDto } from "./dto/fts-uploaded-file-dto";
@@ -42,7 +42,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${accountUid}/files`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files`,
             formData,
             false,
             fixContentTypeHeaderCase(formData)
@@ -54,7 +54,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<TranslationDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/mt`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt`,
             JSON.stringify(params.export())
         );
     }
@@ -64,7 +64,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<TranslationStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/status`
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/status`
         );
     }
 
@@ -73,7 +73,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<string> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/locales/${localeId}/file`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/locales/${encodePathSegment(localeId)}/file`,
             null,
             true
         );
@@ -85,7 +85,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
         return await SmartlingBaseFileApi.downloadResponseToTranslatedFileDto(
             await this.makeRequest(
                 "get",
-                `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/locales/${localeId}/file`,
+                `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/locales/${encodePathSegment(localeId)}/file`,
                 null,
                 ResponseBodyType.RAW_RESPONSE
             )
@@ -97,7 +97,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<ArrayBuffer> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/locales/all/file/zip`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/locales/all/file/zip`,
             null,
             ResponseBodyType.ARRAY_BUFFER
         );
@@ -109,7 +109,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
         return await SmartlingBaseFileApi.downloadResponseToTranslatedFileDto(
             await this.makeRequest(
                 "get",
-                `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/locales/all/file/zip`,
+                `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/locales/all/file/zip`,
                 null,
                 ResponseBodyType.RAW_RESPONSE
             )
@@ -121,7 +121,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<void> {
         await this.makeRequest(
             "post",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/mt/${mtUid}/cancel`
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/mt/${encodePathSegment(mtUid)}/cancel`
         );
     }
 
@@ -130,7 +130,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<LanguageDetectionDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/language-detection`,
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/language-detection`,
             JSON.stringify(params?.export())
         );
     }
@@ -140,7 +140,7 @@ export class SmartlingFileTranslationsApi extends SmartlingBaseFileApi {
     ): Promise<LanguageDetectionStatusDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/${accountUid}/files/${fileUid}/language-detection/${languageDetectionUid}/status`
+            `${this.entrypoint}/${encodePathSegment(accountUid)}/files/${encodePathSegment(fileUid)}/language-detection/${encodePathSegment(languageDetectionUid)}/status`
         );
     }
 }

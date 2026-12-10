@@ -9,6 +9,7 @@ import { SmartlingAuthApi } from "../api/auth/index";
 import { SmartlingException } from "../api/exception/index";
 import { AttachmentEntityType } from "../api/attachments/params/attachment-entity-type";
 import { CreateAttachmentParameters } from "../api/attachments/params/create-attachment-parameters";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingAttachmentsApi class tests.", () => {
     let attachmentsApi: SmartlingAttachmentsApi;
@@ -407,6 +408,120 @@ describe("SmartlingAttachmentsApi class tests.", () => {
             );
 
             assert.ok(result.fileContent instanceof ArrayBuffer);
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listEntityAttachments rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.listEntityAttachments(bad as string, AttachmentEntityType.JOBS, "entityUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listEntityAttachments rejects ${JSON.stringify(bad)} as type`, async () => {
+                await assert.rejects(
+                    attachmentsApi.listEntityAttachments("accountUid", bad as AttachmentEntityType, "entityUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`listEntityAttachments rejects ${JSON.stringify(bad)} as entityUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.listEntityAttachments("accountUid", AttachmentEntityType.JOBS, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadAttachment rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.downloadAttachment(bad as string, AttachmentEntityType.JOBS, "attachmentUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadAttachment rejects ${JSON.stringify(bad)} as type`, async () => {
+                await assert.rejects(
+                    attachmentsApi.downloadAttachment("accountUid", bad as AttachmentEntityType, "attachmentUid"),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadAttachment rejects ${JSON.stringify(bad)} as attachmentUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.downloadAttachment("accountUid", AttachmentEntityType.JOBS, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadAttachmentWithMetadata rejects ${JSON.stringify(bad)} as attachmentUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.downloadAttachmentWithMetadata("accountUid", AttachmentEntityType.JOBS, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`createAttachment rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    attachmentsApi.createAttachment(bad as string, AttachmentEntityType.JOBS, new CreateAttachmentParameters().setName("n").setFileContentFromBuffer(Buffer.from("x"))),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`createAttachment rejects ${JSON.stringify(bad)} as type`, async () => {
+                await assert.rejects(
+                    attachmentsApi.createAttachment("accountUid", bad as AttachmentEntityType, new CreateAttachmentParameters().setName("n").setFileContentFromBuffer(Buffer.from("x"))),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(attachmentsApiFetchStub);
+            });
+        });
+
+        it("listEntityAttachments encodes accountUid", async () => {
+            await attachmentsApi.listEntityAttachments("a b", AttachmentEntityType.JOBS, "entityUid");
+
+            sinon.assert.calledWith(attachmentsApiFetchStub, sinon.match("/accounts/a%20b/jobs/entityUid"));
+        });
+
+        it("listEntityAttachments encodes entityUid", async () => {
+            await attachmentsApi.listEntityAttachments("accountUid", AttachmentEntityType.JOBS, "a b");
+
+            sinon.assert.calledWith(attachmentsApiFetchStub, sinon.match("/jobs/a%20b"));
+        });
+
+        Object.values(AttachmentEntityType).forEach((type) => {
+            it(`keeps the ${type} type part of the url unchanged`, async () => {
+                await attachmentsApi.listEntityAttachments("accountUid", type, "entityUid");
+
+                sinon.assert.calledWithExactly(
+                    attachmentsApiFetchStub,
+                    `https://test.com/attachments-api/v2/accounts/accountUid/${type}/entityUid`,
+                    sinon.match.object
+                );
+            });
+        });
+
+        it("downloadAttachment encodes attachmentUid", async () => {
+            await attachmentsApi.downloadAttachment("accountUid", AttachmentEntityType.JOBS, "a b");
+
+            sinon.assert.calledWith(attachmentsApiFetchStub, sinon.match("/attachments/a%20b"));
         });
     });
 });

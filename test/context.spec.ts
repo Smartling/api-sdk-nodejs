@@ -18,6 +18,7 @@ import { VideoMatchingMode } from "../api/context/params/video-matching-mode";
 import { SmartlingException } from "../api/exception/index";
 import { ContextProcessState } from "../api/context/params/context-process-state";
 import { ProcessType } from "../api/context/params/process-type";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingContextApi class tests.", () => {
     const projectId = "testProjectId";
@@ -756,6 +757,72 @@ describe("SmartlingContextApi class tests.", () => {
                     method: "post"
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getContext rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    contextApi.getContext(bad as string, contextUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(contextServiceApiFetchStub);
+            });
+        });
+
+        it("getContext encodes projectId", async () => {
+            await contextApi.getContext("a b", contextUid);
+
+            sinon.assert.calledWith(contextServiceApiFetchStub, sinon.match("/a%20b/contexts/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getContext rejects ${JSON.stringify(bad)} as contextUid`, async () => {
+                await assert.rejects(
+                    contextApi.getContext(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(contextServiceApiFetchStub);
+            });
+        });
+
+        it("getContext encodes contextUid", async () => {
+            await contextApi.getContext(projectId, "a b");
+
+            sinon.assert.calledWith(contextServiceApiFetchStub, sinon.match("/contexts/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getMatchResults rejects ${JSON.stringify(bad)} as matchId`, async () => {
+                await assert.rejects(
+                    contextApi.getMatchResults(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(contextServiceApiFetchStub);
+            });
+        });
+
+        it("getMatchResults encodes matchId", async () => {
+            await contextApi.getMatchResults(projectId, "a b");
+
+            sinon.assert.calledWith(contextServiceApiFetchStub, sinon.match("/match/a%20b"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getProcessResults rejects ${JSON.stringify(bad)} as processUid`, async () => {
+                await assert.rejects(
+                    contextApi.getProcessResults(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(contextServiceApiFetchStub);
+            });
+        });
+
+        it("getProcessResults encodes processUid", async () => {
+            await contextApi.getProcessResults(projectId, "a b");
+
+            sinon.assert.calledWith(contextServiceApiFetchStub, sinon.match("/processes/a%20b"));
         });
     });
 });

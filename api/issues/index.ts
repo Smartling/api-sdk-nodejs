@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { CreateIssueParameters } from "./params/create-issue-parameters";
@@ -38,7 +38,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/issues`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues`,
             JSON.stringify(params.export())
         );
     }
@@ -50,7 +50,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueTextDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/issueText`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/issueText`,
             JSON.stringify(params.export())
         );
     }
@@ -62,7 +62,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueStateDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/state`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/state`,
             JSON.stringify(params.export())
         );
     }
@@ -73,7 +73,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}`
         );
     }
 
@@ -84,7 +84,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueAnsweredDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/answered`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/answered`,
             JSON.stringify(params.export())
         );
     }
@@ -96,7 +96,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueAssigneeDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/assignee`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/assignee`,
             JSON.stringify(params.export())
         );
     }
@@ -107,7 +107,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/assignee`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/assignee`
         );
     }
 
@@ -118,7 +118,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueSeverityLevelDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/severity-level`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/severity-level`,
             JSON.stringify(params.export())
         );
     }
@@ -130,7 +130,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueChangedTypeDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/change-type`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/change-type`,
             JSON.stringify(params.export())
         );
     }
@@ -141,7 +141,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<IssueCommentDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/comments`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/comments`
         );
     }
 
@@ -152,7 +152,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueCommentDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/comments`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/comments`,
             JSON.stringify(params.export())
         );
     }
@@ -165,7 +165,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueCommentDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/comments/${issueCommentUid}`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/comments/${encodePathSegment(issueCommentUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -177,7 +177,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssueCommentDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/comments/${issueCommentUid}`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/comments/${encodePathSegment(issueCommentUid)}`
         );
     }
 
@@ -188,7 +188,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/projects/${projectId}/issues/${issueUid}/comments/${issueCommentUid}`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/${encodePathSegment(issueUid)}/comments/${encodePathSegment(issueCommentUid)}`
         );
     }
 
@@ -198,7 +198,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<IssueDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/issues/list`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/list`,
             JSON.stringify(params.export())
         );
     }
@@ -209,7 +209,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssuesCountDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/projects/${projectId}/issues/count`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/issues/count`,
             JSON.stringify(params.export())
         );
     }
@@ -220,7 +220,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<IssueDto>> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/issues/list`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/issues/list`,
             JSON.stringify(params.export())
         );
     }
@@ -231,7 +231,7 @@ export class SmartlingIssuesApi extends SmartlingBaseApi {
     ): Promise<IssuesCountDto> {
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/issues/count`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/issues/count`,
             JSON.stringify(params.export())
         );
     }

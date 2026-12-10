@@ -5,6 +5,8 @@ import { SmartlingAuthApi } from "../api/auth/index";
 import { WorkflowStepType } from "../api/vendors/dto/workflow-step-type";
 import { ContentAssignmentsParameters } from "../api/vendors/params/content-assignments-parameters";
 import { loggerMock, authMock, responseMock } from "./mock";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingVendorsApi class tests.", () => {
     let vendorsApi;
@@ -161,5 +163,23 @@ describe("SmartlingVendorsApi class tests.", () => {
         assert.strictEqual(item.userEmail, null);
         assert.strictEqual(item.agencyUid, null);
         assert.strictEqual(item.agencyName, null);
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getContentAssignmentsByAccount rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    vendorsApi.getContentAssignmentsByAccount(bad),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(vendorsApiFetchStub);
+            });
+        });
+
+        it("getContentAssignmentsByAccount encodes accountUid", async () => {
+            await vendorsApi.getContentAssignmentsByAccount("a b");
+
+            sinon.assert.calledWith(vendorsApiFetchStub, sinon.match("/accounts/a%20b/content-assignments"));
+        });
     });
 });

@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { ContentAssignmentDto } from "./dto/content-assignment-dto";
@@ -18,7 +18,7 @@ export class SmartlingVendorsApi extends SmartlingBaseApi {
     ): Promise<SmartlingBareListResponse<ContentAssignmentDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/content-assignments`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/content-assignments`,
             params?.export()
         );
     }

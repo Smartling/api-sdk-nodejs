@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import FormData from "form-data";
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { SmartlingBaseFileApi } from "../base/base-file-api";
 import { ResponseBodyType } from "../base/enum/response-body-type";
 import { AccessTokenProvider } from "../auth/access-token-provider";
@@ -31,7 +31,7 @@ export class SmartlingAttachmentsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<LinkedEntityAttachmentDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/${type}/${entityUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/${encodePathSegment(type)}/${encodePathSegment(entityUid)}`
         );
     }
 
@@ -40,6 +40,7 @@ export class SmartlingAttachmentsApi extends SmartlingBaseApi {
         type: AttachmentEntityType,
         params: CreateAttachmentParameters
     ): Promise<EntityAttachmentDto> {
+        const url = `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/${encodePathSegment(type)}/attachments`;
         const exported = params.export();
 
         if (!exported.name) {
@@ -79,7 +80,7 @@ export class SmartlingAttachmentsApi extends SmartlingBaseApi {
 
         return await this.makeRequest(
             "post",
-            `${this.entrypoint}/accounts/${accountUid}/${type}/attachments`,
+            url,
             formData,
             false,
             fixContentTypeHeaderCase(formData)
@@ -93,7 +94,7 @@ export class SmartlingAttachmentsApi extends SmartlingBaseApi {
     ): Promise<ArrayBuffer> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/${type}/attachments/${attachmentUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/${encodePathSegment(type)}/attachments/${encodePathSegment(attachmentUid)}`,
             null,
             ResponseBodyType.ARRAY_BUFFER
         );
@@ -114,7 +115,7 @@ export class SmartlingAttachmentsApi extends SmartlingBaseApi {
 
         const response: Response = await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/${type}/attachments/${attachmentUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/${encodePathSegment(type)}/attachments/${encodePathSegment(attachmentUid)}`,
             null,
             ResponseBodyType.RAW_RESPONSE
         );

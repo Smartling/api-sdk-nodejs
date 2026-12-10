@@ -1,4 +1,4 @@
-import { SmartlingBaseApi } from "../base/index";
+import { SmartlingBaseApi, encodePathSegment } from "../base/index";
 import { AccessTokenProvider } from "../auth/access-token-provider";
 import { Logger } from "../logger";
 import { SmartlingListResponse } from "../http/smartling-list-response";
@@ -49,7 +49,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<LocaleMappingDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/accounts/${accountUid}/locale-mappings/${localeMappingUid}`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/locale-mappings/${encodePathSegment(localeMappingUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -65,7 +65,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<LocaleMappingDto> {
         return await this.makeRequest(
             "put",
-            `${this.entrypoint}/projects/${projectId}/locale-mappings/${localeMappingUid}`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/locale-mappings/${encodePathSegment(localeMappingUid)}`,
             JSON.stringify(params.export())
         );
     }
@@ -76,7 +76,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/accounts/${accountUid}/locale-mappings/${localeMappingUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/locale-mappings/${encodePathSegment(localeMappingUid)}`
         );
     }
 
@@ -86,7 +86,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<void> {
         await this.makeRequest(
             "delete",
-            `${this.entrypoint}/projects/${projectId}/locale-mappings/${localeMappingUid}`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/locale-mappings/${encodePathSegment(localeMappingUid)}`
         );
     }
 
@@ -96,7 +96,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<LocaleMappingDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/locale-mappings/${localeMappingUid}`
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/locale-mappings/${encodePathSegment(localeMappingUid)}`
         );
     }
 
@@ -106,7 +106,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<LocaleMappingDto> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/locale-mappings/${localeMappingUid}`
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/locale-mappings/${encodePathSegment(localeMappingUid)}`
         );
     }
 
@@ -116,7 +116,7 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<LocaleMappingDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/accounts/${accountUid}/locale-mappings`,
+            `${this.entrypoint}/accounts/${encodePathSegment(accountUid)}/locale-mappings`,
             params?.export()
         );
     }
@@ -127,14 +127,14 @@ export class SmartlingLocaleMappingsApi extends SmartlingBaseApi {
     ): Promise<SmartlingListResponse<LocaleMappingDto>> {
         return await this.makeRequest(
             "get",
-            `${this.entrypoint}/projects/${projectId}/locale-mappings`,
+            `${this.entrypoint}/projects/${encodePathSegment(projectId)}/locale-mappings`,
             params?.export()
         );
     }
 
     private scopeUrl(scope: "accounts" | "projects", scopeId: string, integrationId?: string): string {
-        const base = `${this.entrypoint}/${scope}/${scopeId}`;
+        const base = `${this.entrypoint}/${encodePathSegment(scope)}/${encodePathSegment(scopeId)}`;
 
-        return integrationId ? `${base}/integrations/${encodeURIComponent(integrationId)}` : base;
+        return integrationId ? `${base}/integrations/${encodePathSegment(integrationId)}` : base;
     }
 }

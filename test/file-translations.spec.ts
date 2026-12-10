@@ -11,6 +11,8 @@ import { streamToString } from "./stream-to-string";
 import { TranslateFileParameters } from "../api/file-translations/params/translate-file-parameters";
 import { FtsCallbackMethod } from "../api/file-translations/params/fts-callback-method";
 import { LanguageDetectionParameters } from "../api/file-translations/params/language-detection-parameters";
+import { SmartlingException } from "../api/exception/index";
+import { REJECTED_PATH_SEGMENTS } from "./path-segment-cases";
 
 describe("SmartlingFileTranslationsApi class tests.", () => {
     const userAgent = "test_user_agent";
@@ -720,6 +722,92 @@ describe("SmartlingFileTranslationsApi class tests.", () => {
                     }
                 }
             );
+        });
+    });
+
+    describe("path segments", () => {
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getTranslationProgress rejects ${JSON.stringify(bad)} as accountUid`, async () => {
+                await assert.rejects(
+                    fileTranslationsApi.getTranslationProgress(bad as string, fileUid, mtUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fileTranslationsApiFetchStub);
+            });
+        });
+
+        it("getTranslationProgress encodes accountUid", async () => {
+            await fileTranslationsApi.getTranslationProgress("a b", fileUid, mtUid);
+
+            sinon.assert.calledWith(fileTranslationsApiFetchStub, sinon.match("/a%20b/files/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getTranslationProgress rejects ${JSON.stringify(bad)} as fileUid`, async () => {
+                await assert.rejects(
+                    fileTranslationsApi.getTranslationProgress(accountUid, bad as string, mtUid),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fileTranslationsApiFetchStub);
+            });
+        });
+
+        it("getTranslationProgress encodes fileUid", async () => {
+            await fileTranslationsApi.getTranslationProgress(accountUid, "a b", mtUid);
+
+            sinon.assert.calledWith(fileTranslationsApiFetchStub, sinon.match("/files/a%20b/mt/"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getTranslationProgress rejects ${JSON.stringify(bad)} as mtUid`, async () => {
+                await assert.rejects(
+                    fileTranslationsApi.getTranslationProgress(accountUid, fileUid, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fileTranslationsApiFetchStub);
+            });
+        });
+
+        it("getTranslationProgress encodes mtUid", async () => {
+            await fileTranslationsApi.getTranslationProgress(accountUid, fileUid, "a b");
+
+            sinon.assert.calledWith(fileTranslationsApiFetchStub, sinon.match("/mt/a%20b/status"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`downloadTranslatedFile rejects ${JSON.stringify(bad)} as localeId`, async () => {
+                await assert.rejects(
+                    fileTranslationsApi.downloadTranslatedFile(
+                        accountUid, fileUid, mtUid, bad as string
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fileTranslationsApiFetchStub);
+            });
+        });
+
+        it("downloadTranslatedFile encodes localeId", async () => {
+            await fileTranslationsApi.downloadTranslatedFile(accountUid, fileUid, mtUid, "a b");
+
+            sinon.assert.calledWith(fileTranslationsApiFetchStub, sinon.match("/locales/a%20b/file"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getLanguageDetectionProgress rejects ${JSON.stringify(bad)} as languageDetectionUid`, async () => {
+                await assert.rejects(
+                    fileTranslationsApi.getLanguageDetectionProgress(
+                        accountUid, fileUid, bad as string
+                    ),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(fileTranslationsApiFetchStub);
+            });
+        });
+
+        it("getLanguageDetectionProgress encodes languageDetectionUid", async () => {
+            await fileTranslationsApi.getLanguageDetectionProgress(accountUid, fileUid, "a b");
+
+            sinon.assert.calledWith(fileTranslationsApiFetchStub, sinon.match("/language-detection/a%20b/status"));
         });
     });
 });
