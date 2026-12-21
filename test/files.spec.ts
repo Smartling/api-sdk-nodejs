@@ -23,6 +23,7 @@ import { FileLocaleMode } from "../api/files/params/file-locale-mode";
 import { FileFilter } from "../api/files/params/file-filter";
 import { ImportFileParameters } from "../api/files/params/import-file-parameters";
 import { TranslationState } from "../api/files/params/translation-state";
+import { UploadStatus } from "../api/files/params/upload-status";
 
 describe("SmartlingFilesApi class tests.", () => {
     const projectId = "testProjectId";
@@ -759,6 +760,171 @@ describe("SmartlingFilesApi class tests.", () => {
             );
         });
 
+        describe("Uploads", () => {
+            const uploadUid = "0f3c5a7e9b1d4f6a8c2e4b6d8f0a1c3e";
+            let responseMockTextStub;
+
+            beforeEach(() => {
+                responseMockTextStub = sinon.stub(responseMock, "text");
+            });
+
+            afterEach(() => {
+                responseMockTextStub.restore();
+            });
+
+            it("Create upload", async () => {
+                responseMockTextStub.returns(JSON.stringify({
+                    response: {
+                        code: "ACCEPTED",
+                        data: {
+                            uploadUid,
+                            file: { fileUri: "guide.pdf.docx", fileUid: "4c3ad1e8a7f2", fileType: "docx" }
+                        }
+                    }
+                }));
+
+                const params = new UploadFileParameters()
+                    .setFileContent("%PDF-1.7")
+                    .setFileUri("guide.pdf")
+                    .setFileType(FileType.PDF)
+                    .setDirective("dir.name", "dirValue");
+
+                const result = await filesApi.createUpload(projectId, params);
+
+                assert.deepEqual(result, {
+                    uploadUid,
+                    file: { fileUri: "guide.pdf.docx", fileUid: "4c3ad1e8a7f2", fileType: FileType.DOCX }
+                });
+
+                sinon.assert.calledOnce(filesApiFetchStub);
+                assert.equal(
+                    filesApiFetchStub.getCall(0).args[0],
+                    `https://test.com/files-api/v2/projects/${projectId}/file/uploads`
+                );
+                assert.equal(filesApiFetchStub.getCall(0).args[1].method, "post");
+
+                const stringifiedFormData = JSON.stringify(
+                    filesApiFetchStub.getCall(0).args[1].body
+                );
+
+                assert.ok(stringifiedFormData.includes("Content-Disposition: form-data; name=\\\"fileUri\\\"\\r\\n\\r\\n\",\"guide.pdf\""));
+                assert.ok(stringifiedFormData.includes("Content-Disposition: form-data; name=\\\"fileType\\\"\\r\\n\\r\\n\",\"pdf\""));
+                assert.ok(stringifiedFormData.includes("Content-Disposition: form-data; name=\\\"smartling.dir.name\\\"\\r\\n\\r\\n\",\"dirValue\""));
+            });
+
+            it("Get upload in progress", async () => {
+                responseMockTextStub.returns(JSON.stringify({
+                    response: {
+                        code: "SUCCESS",
+                        data: {
+                            uploadUid,
+                            status: "IN_PROGRESS",
+                            createdDate: "2026-12-10T10:15:30Z",
+                            file: { fileUri, fileType: "json" }
+                        }
+                    }
+                }));
+
+                const result = await filesApi.getUpload(projectId, uploadUid);
+
+                sinon.assert.calledOnceWithExactly(
+                    filesApiFetchStub,
+                    `https://test.com/files-api/v2/projects/${projectId}/file/uploads/${uploadUid}`,
+                    {
+                        headers: {
+                            Authorization: "test_token_type test_access_token",
+                            "Content-Type": "application/json",
+                            "User-Agent": "test_user_agent"
+                        },
+                        method: "get"
+                    }
+                );
+                assert.equal(result.status, UploadStatus.IN_PROGRESS);
+                assert.deepEqual(result.createdDate, new Date("2026-12-10T10:15:30Z"));
+                assert.equal(result.processedDate, undefined);
+                assert.equal(result.error, undefined);
+                assert.equal(result.file.fileUid, undefined);
+            });
+
+            it("Get upload succeeded", async () => {
+                responseMockTextStub.returns(JSON.stringify({
+                    response: {
+                        code: "SUCCESS",
+                        data: {
+                            uploadUid,
+                            status: "SUCCEEDED",
+                            createdDate: "2026-12-10T10:15:30Z",
+                            processedDate: "2026-12-10T10:16:05Z",
+                            file: {
+                                fileUri,
+                                fileUid: "4c3ad1e8a7f2",
+                                fileType: "json",
+                                directives: { "smartling.dir.name": "dirValue" }
+                            }
+                        }
+                    }
+                }));
+
+                const result = await filesApi.getUpload(projectId, uploadUid);
+
+                assert.equal(result.status, UploadStatus.SUCCEEDED);
+                assert.deepEqual(result.processedDate, new Date("2026-12-10T10:16:05Z"));
+                assert.equal(result.file.fileUid, "4c3ad1e8a7f2");
+                assert.deepEqual(result.file.directives, { "smartling.dir.name": "dirValue" });
+            });
+
+            it("Get upload failed", async () => {
+                responseMockTextStub.returns(JSON.stringify({
+                    response: {
+                        code: "SUCCESS",
+                        data: {
+                            uploadUid,
+                            status: "FAILED",
+                            createdDate: "2026-12-10T10:15:30Z",
+                            processedDate: "2026-12-10T10:16:05Z",
+                            previousVersionKept: true,
+                            error: { key: "parse.error", message: "Unexpected character at line 1", details: null },
+                            file: { fileUri, fileUid: "4c3ad1e8a7f2", fileType: "json" }
+                        }
+                    }
+                }));
+
+                const result = await filesApi.getUpload(projectId, uploadUid);
+
+                assert.equal(result.status, UploadStatus.FAILED);
+                assert.deepEqual(result.processedDate, new Date("2026-12-10T10:16:05Z"));
+                assert.equal(result.previousVersionKept, true);
+                assert.deepEqual(result.error, {
+                    key: "parse.error", message: "Unexpected character at line 1", details: null
+                });
+            });
+
+            it("Get upload not found", async () => {
+                const errorResponse = JSON.stringify({
+                    response: {
+                        code: "VALIDATION_ERROR",
+                        errors: [{ key: "upload.not.found", message: "Upload not found", details: { field: "uploadUid" } }]
+                    }
+                });
+
+                filesApiFetchStub.returns({
+                    status: 400,
+                    text: async (): Promise<string> => errorResponse,
+                    headers: { get: (): string => "test_request_id" }
+                });
+
+                await assert.rejects(
+                    filesApi.getUpload(projectId, uploadUid),
+                    (e: SmartlingException) => {
+                        assert.ok(e instanceof SmartlingException);
+                        assert.equal(e.getPayload().statusCode, 400);
+                        assert.equal(e.getPayload().errorResponse, errorResponse);
+                        return true;
+                    }
+                );
+            });
+        });
+
         describe("Download multiple files translations", () => {
             const localeId = "fr-FR";
             const anotherLocaleId = "de-DE";
@@ -1001,6 +1167,22 @@ describe("SmartlingFilesApi class tests.", () => {
             await filesApi.downloadFile(projectId, fileUri, "a b", new DownloadFileParameters());
 
             sinon.assert.calledWith(filesApiFetchStub, sinon.match("/locales/a%20b/file"));
+        });
+
+        REJECTED_PATH_SEGMENTS.forEach((bad) => {
+            it(`getUpload rejects ${JSON.stringify(bad)} as uploadUid`, async () => {
+                await assert.rejects(
+                    filesApi.getUpload(projectId, bad as string),
+                    SmartlingException
+                );
+                sinon.assert.notCalled(filesApiFetchStub);
+            });
+        });
+
+        it("getUpload encodes uploadUid", async () => {
+            await filesApi.getUpload(projectId, "a b");
+
+            sinon.assert.calledWith(filesApiFetchStub, sinon.match("/file/uploads/a%20b"));
         });
     });
 });
