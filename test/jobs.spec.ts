@@ -762,6 +762,63 @@ describe("SmartlingJobsAPI class tests.", () => {
         });
     });
 
+    describe("removeStringsFromJob response", () => {
+        let responseMockTextStub;
+        let responseMockStatusStub;
+        // Typed reference: `jobApi` is untyped, and these tests check the return type.
+        let typedJobApi: SmartlingJobsApi;
+        const params = (): RemoveStringsFromJobParameters => new RemoveStringsFromJobParameters()
+            .setHashcodes(["hash1"])
+            .setLocaleIds(["fr-FR"]);
+
+        beforeEach(() => {
+            typedJobApi = jobApi;
+            responseMockTextStub = sinon.stub(responseMock, "text");
+            responseMockStatusStub = sinon.stub(responseMock, "status");
+        });
+
+        afterEach(() => {
+            responseMockTextStub.restore();
+            responseMockStatusStub.restore();
+        });
+
+        it("returns the counts on 200", async () => {
+            responseMockStatusStub.value(200);
+            responseMockTextStub.returns(JSON.stringify({
+                response: { code: "SUCCESS", data: { successCount: 2, failCount: 0 } }
+            }));
+
+            const result = await typedJobApi.removeStringsFromJob(projectId, jobUid, params());
+
+            assert.ok("successCount" in result);
+            assert.strictEqual(result.successCount, 2);
+            assert.strictEqual(result.failCount, 0);
+            assert.deepStrictEqual(result, { successCount: 2, failCount: 0 });
+        });
+
+        it("returns the async process on 202", async () => {
+            const asyncProcess = {
+                message: "Strings are being removed",
+                processUid: "process-1",
+                url: `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/processes/process-1`
+            };
+
+            responseMockStatusStub.value(202);
+            responseMockTextStub.returns(JSON.stringify({
+                response: { code: "ACCEPTED", data: asyncProcess }
+            }));
+
+            const result = await typedJobApi.removeStringsFromJob(projectId, jobUid, params());
+
+            // Field checks come first: deepStrictEqual narrows `result` to the expected type.
+            assert.ok("processUid" in result);
+            assert.strictEqual(result.processUid, asyncProcess.processUid);
+            assert.strictEqual(result.url, asyncProcess.url);
+            assert.strictEqual(result.message, asyncProcess.message);
+            assert.deepStrictEqual(result, asyncProcess);
+        });
+    });
+
     describe("getJobCertificates", () => {
         let responseMockTextStub;
 

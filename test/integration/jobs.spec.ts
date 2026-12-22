@@ -371,6 +371,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeStringsFromJob (one locale)", removed);
+        assert.ok("successCount" in removed, "expected a synchronous removal for a few strings");
         assert.strictEqual(removed.successCount, hashcodes.length);
         assert.strictEqual(removed.failCount, 0);
 
@@ -387,6 +388,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeStringsFromJob (other locales)", removedFromOthers);
+        assert.ok("successCount" in removedFromOthers, "expected a synchronous removal for a few strings");
         assert.strictEqual(
             removedFromOthers.successCount,
             hashcodes.length * otherLocaleIds.length

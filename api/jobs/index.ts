@@ -25,6 +25,7 @@ import { AddStringsToJobParameters } from "./params/add-strings-to-job-parameter
 import { RemoveStringsFromJobParameters } from "./params/remove-strings-from-job-parameters";
 import { AddedStringsDto } from "./dto/added-strings-dto";
 import { RemovedStringsDto } from "./dto/removed-strings-dto";
+import { JobAsyncProcessDto } from "./dto/job-async-process-dto";
 import { JobWithProcessDto } from "./dto/job-with-process-dto";
 import { JobLocaleCompletionDateDto } from "./dto/job-locale-completion-date-dto";
 import { JobScheduleDto } from "./dto/job-schedule-dto";
@@ -188,7 +189,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
 
     async removeStringsFromJob(
         projectId: string, translationJobUid: string, params: RemoveStringsFromJobParameters
-    ): Promise<RemovedStringsDto> {
+    ): Promise<RemovedStringsDto | JobAsyncProcessDto> {
         return await this.makeRequest(
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/remove`,

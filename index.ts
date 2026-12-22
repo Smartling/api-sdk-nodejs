@@ -167,6 +167,7 @@ export * from "./api/jobs/dto/removed-file-dto";
 export * from "./api/jobs/dto/added-file-dto";
 export * from "./api/jobs/dto/added-strings-dto";
 export * from "./api/jobs/dto/removed-strings-dto";
+export * from "./api/jobs/dto/job-async-process-dto";
 export * from "./api/jobs/dto/progress-item-dto";
 export * from "./api/jobs/dto/summary-report-item-dto";
 export * from "./api/jobs/dto/job-progress-dto";
