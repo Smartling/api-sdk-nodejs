@@ -360,15 +360,37 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         logResponse("addStringsToJob", added);
         assert.strictEqual(typeof added.successCount, "number");
 
+        // Counts are per string per locale: removing from one locale must keep the others.
+        const [firstLocaleId, ...otherLocaleIds] = targetLocaleIds;
         const removed = await jobsApi.removeStringsFromJob(
             projectId,
             secondJobUid,
             new RemoveStringsFromJobParameters()
                 .setHashcodes(hashcodes)
-                .setTargetLocaleIds(targetLocaleIds)
+                .setLocaleIds([firstLocaleId])
         );
 
-        logResponse("removeStringsFromJob", removed);
-        assert.strictEqual(typeof removed.successCount, "number");
+        logResponse("removeStringsFromJob (one locale)", removed);
+        assert.strictEqual(removed.successCount, hashcodes.length);
+        assert.strictEqual(removed.failCount, 0);
+
+        if (otherLocaleIds.length === 0) {
+            return;
+        }
+
+        const removedFromOthers = await jobsApi.removeStringsFromJob(
+            projectId,
+            secondJobUid,
+            new RemoveStringsFromJobParameters()
+                .setHashcodes(hashcodes)
+                .setLocaleIds(otherLocaleIds)
+        );
+
+        logResponse("removeStringsFromJob (other locales)", removedFromOthers);
+        assert.strictEqual(
+            removedFromOthers.successCount,
+            hashcodes.length * otherLocaleIds.length
+        );
+        assert.strictEqual(removedFromOthers.failCount, 0);
     });
 });

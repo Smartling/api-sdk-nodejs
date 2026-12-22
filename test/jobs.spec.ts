@@ -522,13 +522,10 @@ describe("SmartlingJobsAPI class tests.", () => {
             );
         });
 
-        it("Remove strings from job", async () => {
+        it("Remove strings from job for all locales", async () => {
             const params = new RemoveStringsFromJobParameters();
-            const testHashcodes = ["hash1", "hash2", "hash3"];
-            const testTargetLocaleIds = ["fr-FR", "de-DE"];
 
-            params.setHashcodes(testHashcodes)
-                .setTargetLocaleIds(testTargetLocaleIds);
+            params.setHashcodes(["hash1", "hash2"]);
 
             await jobApi.removeStringsFromJob(projectId, jobUid, params);
 
@@ -537,7 +534,33 @@ describe("SmartlingJobsAPI class tests.", () => {
                 jobServiceApiFetchStub,
                 `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/strings/remove`,
                 {
-                    body: "{\"hashcodes\":[\"hash1\",\"hash2\",\"hash3\"],\"targetLocaleIds\":[\"fr-FR\",\"de-DE\"]}",
+                    body: "{\"hashcodes\":[\"hash1\",\"hash2\"]}",
+                    headers: {
+                        Authorization: "test_token_type test_access_token",
+                        "Content-Type": "application/json",
+                        "User-Agent": "test_user_agent"
+                    },
+                    method: "post"
+                }
+            );
+        });
+
+        it("Remove strings from job for specific locales", async () => {
+            const params = new RemoveStringsFromJobParameters();
+            const testHashcodes = ["hash1", "hash2", "hash3"];
+            const testLocaleIds = ["fr-FR", "de-DE"];
+
+            params.setHashcodes(testHashcodes)
+                .setLocaleIds(testLocaleIds);
+
+            await jobApi.removeStringsFromJob(projectId, jobUid, params);
+
+            sinon.assert.calledOnce(jobServiceApiFetchStub);
+            sinon.assert.calledWithExactly(
+                jobServiceApiFetchStub,
+                `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/strings/remove`,
+                {
+                    body: "{\"hashcodes\":[\"hash1\",\"hash2\",\"hash3\"],\"localeIds\":[\"fr-FR\",\"de-DE\"]}",
                     headers: {
                         Authorization: "test_token_type test_access_token",
                         "Content-Type": "application/json",
