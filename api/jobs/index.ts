@@ -26,6 +26,7 @@ import { RemoveStringsFromJobParameters } from "./params/remove-strings-from-job
 import { AddedStringsDto } from "./dto/added-strings-dto";
 import { RemovedStringsDto } from "./dto/removed-strings-dto";
 import { JobAsyncProcessDto } from "./dto/job-async-process-dto";
+import { JobAsyncProcessStatusDto } from "./dto/job-async-process-status-dto";
 import { JobWithProcessDto } from "./dto/job-with-process-dto";
 import { JobLocaleCompletionDateDto } from "./dto/job-locale-completion-date-dto";
 import { JobScheduleDto } from "./dto/job-schedule-dto";
@@ -194,6 +195,15 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/remove`,
             JSON.stringify(params.export())
+        );
+    }
+
+    async getJobAsyncProcessStatus(
+        projectId: string, translationJobUid: string, processUid: string
+    ): Promise<JobAsyncProcessStatusDto> {
+        return await this.makeRequest(
+            "get",
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/processes/${encodePathSegment(processUid)}`
         );
     }
 

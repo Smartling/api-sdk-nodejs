@@ -21,6 +21,7 @@ import { FindJobsByStringsParameters } from "../../api/jobs/params/find-jobs-by-
 import { FetchSourceStringsParameters } from "../../api/strings/params/fetch-source-strings-parameters";
 import { UploadFileParameters } from "../../api/files/params/upload-file-parameters";
 import { FileType } from "../../api/files/params/file-type";
+import { SmartlingException } from "../../api/exception/index";
 import { logResponse } from "./helpers/log-response";
 import { buildApi } from "./helpers/build-api";
 import { addFileToJobWhenUnlocked } from "./helpers/add-file-to-job-when-unlocked";
@@ -247,6 +248,16 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
 
         logResponse("getJobsWithActiveProcess", jobs);
         assert.ok(Array.isArray(jobs.items));
+    });
+
+    it("rejects the status of an unknown async process", async () => {
+        const unknownProcessUid = "00000000-0000-4000-8000-000000000000";
+
+        await assert.rejects(
+            jobsApi.getJobAsyncProcessStatus(projectId, jobUid, unknownProcessUid),
+            (error: SmartlingException) => error instanceof SmartlingException
+                && error.getPayload().statusCode === 404
+        );
     });
 
     async function getFileHashcodes(): Promise<Array<string>> {

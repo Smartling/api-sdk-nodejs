@@ -5,6 +5,7 @@ import { loggerMock, authMock, responseMock } from "./mock";
 import { Order } from "../api/parameters/order";
 import { ListJobsParameters } from "../api/jobs/params/list-jobs-parameters";
 import { SmartlingJobsApi } from "../api/jobs/index";
+import { JobAsyncProcessState } from "../api/jobs/params/job-async-process-state";
 import { FileProgressParameters } from "../api/jobs/params/file-progress-parameters";
 import { SmartlingAuthApi } from "../api/auth/index";
 import { CreateJobParameters } from "../api/jobs/params/create-job-parameters";
@@ -819,6 +820,97 @@ describe("SmartlingJobsAPI class tests.", () => {
         });
     });
 
+    describe("getJobAsyncProcessStatus", () => {
+        const processUid = "097ecbc2-8f1b-4ce5-b5c4-d48c3f0e5d9e";
+        let responseMockTextStub;
+        let responseMockStatusStub;
+        // Typed reference: `jobApi` is untyped, and these tests check the return type.
+        let typedJobApi: SmartlingJobsApi;
+
+        beforeEach(() => {
+            typedJobApi = jobApi;
+            responseMockTextStub = sinon.stub(responseMock, "text");
+            responseMockStatusStub = sinon.stub(responseMock, "status");
+        });
+
+        afterEach(() => {
+            responseMockTextStub.restore();
+            responseMockStatusStub.restore();
+        });
+
+        it("gets the process of the job", async () => {
+            responseMockStatusStub.value(200);
+            responseMockTextStub.returns(JSON.stringify({ response: { code: "SUCCESS", data: {} } }));
+
+            await typedJobApi.getJobAsyncProcessStatus(projectId, jobUid, processUid);
+
+            sinon.assert.calledOnce(jobServiceApiFetchStub);
+            sinon.assert.calledWithExactly(
+                jobServiceApiFetchStub,
+                `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/processes/${processUid}`,
+                {
+                    headers: {
+                        Authorization: "test_token_type test_access_token",
+                        "Content-Type": "application/json",
+                        "User-Agent": "test_user_agent"
+                    },
+                    method: "get"
+                }
+            );
+        });
+
+        it("returns the process state and converts the dates", async () => {
+            responseMockStatusStub.value(200);
+            responseMockTextStub.returns(JSON.stringify({
+                response: {
+                    code: "SUCCESS",
+                    data: {
+                        processUid,
+                        translationJobUid: jobUid,
+                        processState: "COMPLETED",
+                        createdDate: "2015-11-21T11:51:17Z",
+                        modifiedDate: "2015-11-21T11:52:17Z"
+                    }
+                }
+            }));
+
+            const result = await typedJobApi.getJobAsyncProcessStatus(
+                projectId, jobUid, processUid
+            );
+
+            assert.strictEqual(result.processUid, processUid);
+            assert.strictEqual(result.translationJobUid, jobUid);
+            assert.strictEqual(result.processState, JobAsyncProcessState.COMPLETED);
+            assert.ok(result.createdDate instanceof Date);
+            assert.strictEqual(result.createdDate.toISOString(), "2015-11-21T11:51:17.000Z");
+            assert.ok(result.modifiedDate instanceof Date);
+            assert.strictEqual(result.modifiedDate.toISOString(), "2015-11-21T11:52:17.000Z");
+        });
+
+        it("rejects when the process is not found", async () => {
+            const responseMockHeadersStub = sinon.stub(responseMock, "headers")
+                .value({ get: () => "test-request-id" });
+
+            responseMockStatusStub.value(404);
+            responseMockTextStub.returns(JSON.stringify({
+                response: {
+                    code: "NOT_FOUND_ERROR",
+                    errors: [{ key: "not.found", message: "Translation job is not found", details: null }]
+                }
+            }));
+
+            try {
+                await assert.rejects(
+                    typedJobApi.getJobAsyncProcessStatus(projectId, jobUid, processUid),
+                    (error: SmartlingException) => error instanceof SmartlingException
+                        && error.getPayload().statusCode === 404
+                );
+            } finally {
+                responseMockHeadersStub.restore();
+            }
+        });
+    });
+
     describe("getJobCertificates", () => {
         let responseMockTextStub;
 
@@ -923,6 +1015,27 @@ describe("SmartlingJobsAPI class tests.", () => {
                 });
             });
 
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(bad, jobUid, "process-1"), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as translationJobUid`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(projectId, bad, "process-1"), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as processUid`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(projectId, jobUid, bad), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
             it(`getJobsWithActiveProcess rejects ${JSON.stringify(bad)} as projectId`, async () => {
                 await assert.rejects(
                     jobApi.getJobsWithActiveProcess(
@@ -946,6 +1059,12 @@ describe("SmartlingJobsAPI class tests.", () => {
             await jobApi.getJob("a b", jobUid);
 
             sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/a%20b/jobs"));
+        });
+
+        it("getJobAsyncProcessStatus encodes processUid", async () => {
+            await jobApi.getJobAsyncProcessStatus(projectId, jobUid, "a b");
+
+            sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/processes/a%20b"));
         });
 
         it("getJob encodes translationJobUid", async () => {
