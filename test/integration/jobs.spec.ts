@@ -145,6 +145,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addFileToJob", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
         assert.strictEqual(typeof added.failCount, "number");
     });
@@ -334,6 +335,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addFileToJob (moveEnabled)", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
         assert.strictEqual(typeof added.failCount, "number");
 
@@ -349,6 +351,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeFileFromJob", removed);
+        assert.ok("successCount" in removed, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof removed.successCount, "number");
         assert.strictEqual(typeof removed.failCount, "number");
     });
@@ -369,6 +372,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addStringsToJob", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
 
         // Counts are per string per locale: removing from one locale must keep the others.
