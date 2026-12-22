@@ -6,8 +6,8 @@ export class RemoveStringsFromJobParameters extends BaseParameters {
         return this;
     }
 
-    setTargetLocaleIds(targetLocaleIds: string[]): RemoveStringsFromJobParameters {
-        this.set("targetLocaleIds", targetLocaleIds);
+    setLocaleIds(localeIds: string[]): RemoveStringsFromJobParameters {
+        this.set("localeIds", localeIds);
         return this;
     }
 }
