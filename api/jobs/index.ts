@@ -25,6 +25,8 @@ import { AddStringsToJobParameters } from "./params/add-strings-to-job-parameter
 import { RemoveStringsFromJobParameters } from "./params/remove-strings-from-job-parameters";
 import { AddedStringsDto } from "./dto/added-strings-dto";
 import { RemovedStringsDto } from "./dto/removed-strings-dto";
+import { JobAsyncProcessDto } from "./dto/job-async-process-dto";
+import { JobAsyncProcessStatusDto } from "./dto/job-async-process-status-dto";
 import { JobWithProcessDto } from "./dto/job-with-process-dto";
 import { JobLocaleCompletionDateDto } from "./dto/job-locale-completion-date-dto";
 import { JobScheduleDto } from "./dto/job-schedule-dto";
@@ -109,7 +111,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
 
     async addFileToJob(
         projectId: string, translationJobUid: string, params: AddFileParameters
-    ): Promise<AddedFileDto> {
+    ): Promise<AddedFileDto | JobAsyncProcessDto> {
         return await this.makeRequest(
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/file/add`,
@@ -119,7 +121,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
 
     async removeFileFromJob(
         projectId: string, translationJobUid: string, params: RemoveFileParameters
-    ): Promise<RemovedFileDto> {
+    ): Promise<RemovedFileDto | JobAsyncProcessDto> {
         return await this.makeRequest(
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/file/remove`,
@@ -178,7 +180,7 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
 
     async addStringsToJob(
         projectId: string, translationJobUid: string, params: AddStringsToJobParameters
-    ): Promise<AddedStringsDto> {
+    ): Promise<AddedStringsDto | JobAsyncProcessDto> {
         return await this.makeRequest(
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/add`,
@@ -188,11 +190,20 @@ export class SmartlingJobsApi extends SmartlingBaseApi {
 
     async removeStringsFromJob(
         projectId: string, translationJobUid: string, params: RemoveStringsFromJobParameters
-    ): Promise<RemovedStringsDto> {
+    ): Promise<RemovedStringsDto | JobAsyncProcessDto> {
         return await this.makeRequest(
             "post",
             `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/strings/remove`,
             JSON.stringify(params.export())
+        );
+    }
+
+    async getJobAsyncProcessStatus(
+        projectId: string, translationJobUid: string, processUid: string
+    ): Promise<JobAsyncProcessStatusDto> {
+        return await this.makeRequest(
+            "get",
+            `${this.entrypoint}/${encodePathSegment(projectId)}/jobs/${encodePathSegment(translationJobUid)}/processes/${encodePathSegment(processUid)}`
         );
     }
 

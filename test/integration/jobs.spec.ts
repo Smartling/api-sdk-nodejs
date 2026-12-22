@@ -21,6 +21,7 @@ import { FindJobsByStringsParameters } from "../../api/jobs/params/find-jobs-by-
 import { FetchSourceStringsParameters } from "../../api/strings/params/fetch-source-strings-parameters";
 import { UploadFileParameters } from "../../api/files/params/upload-file-parameters";
 import { FileType } from "../../api/files/params/file-type";
+import { SmartlingException } from "../../api/exception/index";
 import { logResponse } from "./helpers/log-response";
 import { buildApi } from "./helpers/build-api";
 import { addFileToJobWhenUnlocked } from "./helpers/add-file-to-job-when-unlocked";
@@ -144,6 +145,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addFileToJob", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
         assert.strictEqual(typeof added.failCount, "number");
     });
@@ -249,6 +251,16 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         assert.ok(Array.isArray(jobs.items));
     });
 
+    it("rejects the status of an unknown async process", async () => {
+        const unknownProcessUid = "00000000-0000-4000-8000-000000000000";
+
+        await assert.rejects(
+            jobsApi.getJobAsyncProcessStatus(projectId, jobUid, unknownProcessUid),
+            (error: SmartlingException) => error instanceof SmartlingException
+                && error.getPayload().statusCode === 404
+        );
+    });
+
     async function getFileHashcodes(): Promise<Array<string>> {
         const sourceStrings = await stringsApi.getSourceStrings(
             projectId, new FetchSourceStringsParameters().setFileUri(fileUri)
@@ -323,6 +335,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addFileToJob (moveEnabled)", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
         assert.strictEqual(typeof added.failCount, "number");
 
@@ -338,6 +351,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeFileFromJob", removed);
+        assert.ok("successCount" in removed, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof removed.successCount, "number");
         assert.strictEqual(typeof removed.failCount, "number");
     });
@@ -358,6 +372,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("addStringsToJob", added);
+        assert.ok("successCount" in added, "expected a synchronous response for a small test file");
         assert.strictEqual(typeof added.successCount, "number");
 
         // Counts are per string per locale: removing from one locale must keep the others.
@@ -371,6 +386,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeStringsFromJob (one locale)", removed);
+        assert.ok("successCount" in removed, "expected a synchronous removal for a few strings");
         assert.strictEqual(removed.successCount, hashcodes.length);
         assert.strictEqual(removed.failCount, 0);
 
@@ -387,6 +403,7 @@ describe("SmartlingJobsApi integration tests.", function integrationSuite() {
         );
 
         logResponse("removeStringsFromJob (other locales)", removedFromOthers);
+        assert.ok("successCount" in removedFromOthers, "expected a synchronous removal for a few strings");
         assert.strictEqual(
             removedFromOthers.successCount,
             hashcodes.length * otherLocaleIds.length

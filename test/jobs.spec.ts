@@ -5,6 +5,8 @@ import { loggerMock, authMock, responseMock } from "./mock";
 import { Order } from "../api/parameters/order";
 import { ListJobsParameters } from "../api/jobs/params/list-jobs-parameters";
 import { SmartlingJobsApi } from "../api/jobs/index";
+import { JobAsyncProcessState } from "../api/jobs/params/job-async-process-state";
+import { JobAsyncProcessDto } from "../api/jobs/dto/job-async-process-dto";
 import { FileProgressParameters } from "../api/jobs/params/file-progress-parameters";
 import { SmartlingAuthApi } from "../api/auth/index";
 import { CreateJobParameters } from "../api/jobs/params/create-job-parameters";
@@ -762,6 +764,221 @@ describe("SmartlingJobsAPI class tests.", () => {
         });
     });
 
+    // Same style as base.spec.ts: a fresh response per test instead of stubbing the shared mock.
+    const respondWith = (status: number, body: Record<string, unknown>): void => {
+        jobServiceApiFetchStub.returns({
+            ...responseMock,
+            status,
+            text: async (): Promise<string> => JSON.stringify(body),
+            headers: { get: (): string => "test-request-id" }
+        });
+    };
+
+    // Adding or removing job content answers 200 with counts, or 202 with an async process when
+    // Smartling continues in the background. The SDK does not branch on the HTTP status:
+    // makeRequest returns `response.data` for any status below 400, so the body decides the shape.
+    describe("job content responses", () => {
+        // Typed reference: `jobApi` is untyped, and these tests check the return types.
+        let typedJobApi: SmartlingJobsApi;
+        const counts = { successCount: 2, failCount: 0 };
+        const asyncProcess = {
+            message: "This process will continue asynchronously and may take up to a few minutes.",
+            processUid: "process-1",
+            url: `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/processes/process-1`
+        };
+
+        const respondWithCounts = (): void => respondWith(
+            200, { response: { code: "SUCCESS", data: counts } }
+        );
+        const respondWithAsyncProcess = (): void => respondWith(
+            202, { response: { code: "ACCEPTED", data: asyncProcess } }
+        );
+        // Takes JobAsyncProcessDto so these tests only compile when the method can return it.
+        const expectAsyncProcess = (result: JobAsyncProcessDto): void => {
+            assert.strictEqual(result.processUid, asyncProcess.processUid);
+            assert.strictEqual(result.url, asyncProcess.url);
+            assert.strictEqual(result.message, asyncProcess.message);
+            assert.deepStrictEqual(result, asyncProcess);
+        };
+
+        beforeEach(() => {
+            typedJobApi = jobApi;
+        });
+
+        describe("removeStringsFromJob", () => {
+            const params = (): RemoveStringsFromJobParameters => (
+                new RemoveStringsFromJobParameters().setHashcodes(["hash1"]).setLocaleIds(["fr-FR"])
+            );
+
+            it("returns the counts when the strings were removed", async () => {
+                respondWithCounts();
+
+                const result = await typedJobApi.removeStringsFromJob(projectId, jobUid, params());
+
+                assert.ok("successCount" in result);
+                assert.strictEqual(result.successCount, counts.successCount);
+                assert.strictEqual(result.failCount, counts.failCount);
+            });
+
+            it("returns the async process when the removal continues in the background", async () => {
+                respondWithAsyncProcess();
+
+                const result = await typedJobApi.removeStringsFromJob(projectId, jobUid, params());
+
+                assert.ok("processUid" in result);
+                expectAsyncProcess(result);
+            });
+        });
+
+        describe("addStringsToJob", () => {
+            const params = (): AddStringsToJobParameters => new AddStringsToJobParameters()
+                .setHashcodes(["hash1"])
+                .setTargetLocaleIds(["fr-FR"]);
+
+            it("returns the counts when the strings were added", async () => {
+                respondWithCounts();
+
+                const result = await typedJobApi.addStringsToJob(projectId, jobUid, params());
+
+                assert.ok("successCount" in result);
+                assert.strictEqual(result.successCount, counts.successCount);
+                assert.strictEqual(result.failCount, counts.failCount);
+            });
+
+            it("returns the async process when adding continues in the background", async () => {
+                respondWithAsyncProcess();
+
+                const result = await typedJobApi.addStringsToJob(projectId, jobUid, params());
+
+                assert.ok("processUid" in result);
+                expectAsyncProcess(result);
+            });
+        });
+
+        describe("addFileToJob", () => {
+            const params = (): AddFileParameters => new AddFileParameters()
+                .setFileUri(fileUri)
+                .setTargetLocaleIds(["fr-FR"]);
+
+            it("returns the counts when the file was added", async () => {
+                respondWithCounts();
+
+                const result = await typedJobApi.addFileToJob(projectId, jobUid, params());
+
+                assert.ok("successCount" in result);
+                assert.strictEqual(result.successCount, counts.successCount);
+                assert.strictEqual(result.failCount, counts.failCount);
+            });
+
+            it("returns the async process when adding continues in the background", async () => {
+                respondWithAsyncProcess();
+
+                const result = await typedJobApi.addFileToJob(projectId, jobUid, params());
+
+                assert.ok("processUid" in result);
+                expectAsyncProcess(result);
+            });
+        });
+
+        describe("removeFileFromJob", () => {
+            const params = (): RemoveFileParameters => (
+                new RemoveFileParameters().setFileUri(fileUri)
+            );
+
+            it("returns the counts when the file was removed", async () => {
+                respondWithCounts();
+
+                const result = await typedJobApi.removeFileFromJob(projectId, jobUid, params());
+
+                assert.ok("successCount" in result);
+                assert.strictEqual(result.successCount, counts.successCount);
+                assert.strictEqual(result.failCount, counts.failCount);
+            });
+
+            it("returns the async process when the removal continues in the background", async () => {
+                respondWithAsyncProcess();
+
+                const result = await typedJobApi.removeFileFromJob(projectId, jobUid, params());
+
+                assert.ok("processUid" in result);
+                expectAsyncProcess(result);
+            });
+        });
+    });
+
+    describe("getJobAsyncProcessStatus", () => {
+        const processUid = "097ecbc2-8f1b-4ce5-b5c4-d48c3f0e5d9e";
+        // Typed reference: `jobApi` is untyped, and these tests check the return type.
+        let typedJobApi: SmartlingJobsApi;
+
+        beforeEach(() => {
+            typedJobApi = jobApi;
+        });
+
+        it("gets the process of the job", async () => {
+            respondWith(200, { response: { code: "SUCCESS", data: {} } });
+
+            await typedJobApi.getJobAsyncProcessStatus(projectId, jobUid, processUid);
+
+            sinon.assert.calledOnce(jobServiceApiFetchStub);
+            sinon.assert.calledWithExactly(
+                jobServiceApiFetchStub,
+                `https://test.com/jobs-api/v3/projects/${projectId}/jobs/${jobUid}/processes/${processUid}`,
+                {
+                    headers: {
+                        Authorization: "test_token_type test_access_token",
+                        "Content-Type": "application/json",
+                        "User-Agent": "test_user_agent"
+                    },
+                    method: "get"
+                }
+            );
+        });
+
+        it("returns the process state and converts the dates", async () => {
+            respondWith(200, {
+                response: {
+                    code: "SUCCESS",
+                    data: {
+                        processUid,
+                        translationJobUid: jobUid,
+                        processState: "COMPLETED",
+                        createdDate: "2015-11-21T11:51:17Z",
+                        modifiedDate: "2015-11-21T11:52:17Z"
+                    }
+                }
+            });
+
+            const result = await typedJobApi.getJobAsyncProcessStatus(
+                projectId, jobUid, processUid
+            );
+
+            assert.strictEqual(result.processUid, processUid);
+            assert.strictEqual(result.translationJobUid, jobUid);
+            assert.strictEqual(result.processState, JobAsyncProcessState.COMPLETED);
+            assert.ok(result.createdDate instanceof Date);
+            assert.strictEqual(result.createdDate.toISOString(), "2015-11-21T11:51:17.000Z");
+            assert.ok(result.modifiedDate instanceof Date);
+            assert.strictEqual(result.modifiedDate.toISOString(), "2015-11-21T11:52:17.000Z");
+        });
+
+        it("rejects when the process is not found", async () => {
+            // This is what the API returns for an unknown process (checked on staging).
+            respondWith(404, {
+                response: {
+                    code: "NOT_FOUND_ERROR",
+                    errors: [{ key: "not.found", message: "Translation job is not found", details: null }]
+                }
+            });
+
+            await assert.rejects(
+                typedJobApi.getJobAsyncProcessStatus(projectId, jobUid, processUid),
+                (error: SmartlingException) => error instanceof SmartlingException
+                    && error.getPayload().statusCode === 404
+            );
+        });
+    });
+
     describe("getJobCertificates", () => {
         let responseMockTextStub;
 
@@ -866,6 +1083,27 @@ describe("SmartlingJobsAPI class tests.", () => {
                 });
             });
 
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as projectId`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(bad, jobUid, "process-1"), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as translationJobUid`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(projectId, bad, "process-1"), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
+            it(`getJobAsyncProcessStatus rejects ${JSON.stringify(bad)} as processUid`, async () => {
+                await assert.rejects(
+                    jobApi.getJobAsyncProcessStatus(projectId, jobUid, bad), SmartlingException
+                );
+                sinon.assert.notCalled(jobServiceApiFetchStub);
+            });
+
             it(`getJobsWithActiveProcess rejects ${JSON.stringify(bad)} as projectId`, async () => {
                 await assert.rejects(
                     jobApi.getJobsWithActiveProcess(
@@ -889,6 +1127,12 @@ describe("SmartlingJobsAPI class tests.", () => {
             await jobApi.getJob("a b", jobUid);
 
             sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/a%20b/jobs"));
+        });
+
+        it("getJobAsyncProcessStatus encodes processUid", async () => {
+            await jobApi.getJobAsyncProcessStatus(projectId, jobUid, "a b");
+
+            sinon.assert.calledWith(jobServiceApiFetchStub, sinon.match("/processes/a%20b"));
         });
 
         it("getJob encodes translationJobUid", async () => {

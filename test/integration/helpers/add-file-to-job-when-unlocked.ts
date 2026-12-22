@@ -1,6 +1,7 @@
 import { SmartlingJobsApi } from "../../../api/jobs/index";
 import { AddFileParameters } from "../../../api/jobs/params/add-file-parameters";
 import { AddedFileDto } from "../../../api/jobs/dto/added-file-dto";
+import { JobAsyncProcessDto } from "../../../api/jobs/dto/job-async-process-dto";
 import { SmartlingException } from "../../../api/exception/index";
 
 const LOCKED_STATUS_CODE = 423;
@@ -18,7 +19,7 @@ export async function addFileToJobWhenUnlocked(
     translationJobUid: string,
     params: AddFileParameters,
     attempt = 1
-): Promise<AddedFileDto> {
+): Promise<AddedFileDto | JobAsyncProcessDto> {
     try {
         return await jobsApi.addFileToJob(projectId, translationJobUid, params);
     } catch (e) {
