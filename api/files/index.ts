@@ -10,6 +10,7 @@ import { SmartlingListResponse } from "../http/smartling-list-response";
 import { fixContentTypeHeaderCase, appendToFormData } from "../http/form-data-utils";
 import { LastModifiedForLocale } from "./dto/last-modified-for-locale-dto";
 import { UploadedFileDto } from "./dto/uploaded-file-dto";
+import { UploadDto } from "./dto/upload-dto";
 import { ImportFileParameters } from "./params/import-file-parameters";
 import { ImportedFileDto } from "./dto/imported-file-dto";
 import { FileStatusForProjectDto } from "./dto/file-status-for-project-dto";
@@ -134,6 +135,41 @@ export class SmartlingFilesApi extends SmartlingBaseFileApi {
             formData,
             false,
             fixContentTypeHeaderCase(formData)
+        );
+    }
+
+    /**
+     *  Uploads a file asynchronously: takes the same parameters as uploadFile and answers
+     *  before the file is processed. Poll getUpload with the returned uploadUid until the
+     *  status is not IN_PROGRESS. For a PDF the returned file is the converted ".docx" file.
+     *  @returns uploadUid and the file; status is not set.
+     */
+    async createUpload(
+        projectId: string, parameters: UploadFileParameters
+    ): Promise<UploadDto> {
+        const formData = new FormData();
+        const exported = parameters.export();
+        Object.keys(exported).forEach((key) => {
+            appendToFormData(formData, key, exported[key]);
+        });
+
+        return await this.makeRequest(
+            "post",
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/uploads`,
+            formData,
+            false,
+            fixContentTypeHeaderCase(formData)
+        );
+    }
+
+    /**
+     *  Returns the state of an upload started by createUpload. An unknown, expired or
+     *  inaccessible uploadUid fails with a 400 VALIDATION_ERROR, key "upload.not.found".
+     */
+    async getUpload(projectId: string, uploadUid: string): Promise<UploadDto> {
+        return await this.makeRequest(
+            "get",
+            `${this.entrypoint}/${encodePathSegment(projectId)}/file/uploads/${encodePathSegment(uploadUid)}`
         );
     }
 

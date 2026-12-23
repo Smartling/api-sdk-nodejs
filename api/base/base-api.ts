@@ -176,6 +176,7 @@ export class SmartlingBaseApi {
                 "attemptDate",
                 "completedDate",
                 "completionDate",
+                "processedDate",
                 "lastLogin",
                 "authorizationDate",
                 "translationJobWorkflowStepDueDate",
